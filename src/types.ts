@@ -1,0 +1,54 @@
+export type IconKind = 'px' | 'emoji' | 'img';
+export interface Icon { t: IconKind; v: string }
+export type Frame = 'task' | 'goal' | 'challenge';
+export type Status = 'todo' | 'done' | 'fail';
+export type ThemeKey = 'stone' | 'dirt' | 'wood' | 'nether' | 'end';
+export type Period = 'daily' | 'weekly' | 'monthly';
+export type Zone = 'child' | 'before' | 'after';
+
+export interface TreeNode {
+  id: string; title: string; desc: string; icon: Icon; frame: Frame; status: Status;
+  doneAt: number | null; parent: string | null; children: string[]; bg: ThemeKey; paid: number;
+}
+export interface Quest {
+  id: string; title: string; desc: string; icon: Icon; period: Period;
+  last: string | null; streak: number; pLast: string | null; pStreak: number; total: number;
+}
+export interface ShopItem { id: string; title: string; desc: string; icon: Icon; price: number; count: number }
+export interface LogEntry { id: string; t: number; title: string; price: number }
+export interface Todo { id: string; title: string }
+export interface LedgerEntry { id: string; t: number; d: number; r: string }
+export interface SyncMeta {
+  u: Record<string, number>;
+  h: Record<string, string>;
+  tomb: Record<string, number>;
+  epoch: number;
+  freshSig: string | null;
+}
+export interface AppState {
+  nodes: Record<string, TreeNode>;
+  roots: string[];
+  active: string | null;
+  quests: Quest[];
+  coins: number;
+  shop: ShopItem[];
+  log: LogEntry[];
+  todos: Todo[];
+  ledger: LedgerEntry[];
+  sync: SyncMeta;
+}
+
+export interface Rect { left: number; top: number; right: number; bottom: number; width: number; height: number }
+
+export interface CloudUser { uid: string; email?: string | null; name?: string | null }
+export interface CloudAdapter {
+  onAuth(cb: (u: CloudUser | null) => void): () => void;
+  signIn(): Promise<unknown>;
+  signOut(): Promise<unknown>;
+  /** Lit le document, laisse `fn` calculer la nouvelle version (ou null = ne rien écrire), puis l'écrit. */
+  update(uid: string, fn: (cur: string | null) => string | null, by: string): Promise<unknown>;
+  subscribe(uid: string, cb: (data: string | null, by: string | null) => void, onErr: (e: unknown) => void): () => void;
+}
+declare global {
+  interface Window { __cloudAdapter?: CloudAdapter }
+}
