@@ -35,8 +35,18 @@ export interface AppState {
   log: LogEntry[];
   todos: Todo[];
   ledger: LedgerEntry[];
+  ingredients: Ingredient[];
+  recipes: Recipe[];
+  groceries: GroceryItem[];
   sync: SyncMeta;
 }
+
+export type IngKind = 'food' | 'other';
+/** Catalogue d'ingrédients / articles connus (id déterminé par le nom : identique sur tous les appareils). */
+export interface Ingredient { id: string; name: string; kind: IngKind }
+export interface Recipe { id: string; title: string; ingredients: string[] }
+/** Un article de la liste de courses (id = « g- » + id de l'ingrédient : pas de doublon possible). */
+export interface GroceryItem { id: string; ing: string; checked: boolean }
 
 export interface Rect { left: number; top: number; right: number; bottom: number; width: number; height: number }
 

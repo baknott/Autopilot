@@ -124,3 +124,31 @@ export function giftURL(): string {
   R(7, 1, 2, 4, '#d63a3a'); R(7, 1, 1, 1, '#ff8a8a'); R(8, 3, 1, 2, '#8f1f1f');
   return (giftData = c.toDataURL());
 }
+
+/* ---------- Livre enchanté 16×16 ---------- */
+const BOOK_ROWS = [
+  '.............s..',
+  '...kkkkkkkkkkk..',
+  '..kmmMMMMMMMMnk.',
+  '..kmmMMMMMMMMnk.',
+  '..kmmMMyyMMMMnk.',
+  '..kmmMyyyyMMMnk.',
+  '..kmmMMyyMMMMnk.',
+  '..kmmMMMMMMMMnk.',
+  's.kmmMMMMMMMMnk.',
+  '..kmmMMMMMMMMnk.',
+  '..kmmMMMMMMMMnk.',
+  '..kmmMMMMMMMMnk.',
+  '..kwwwwwwwwwwwk.',
+  '..kWWWWWWWWWWWk.',
+  '.s.kkkkkkkkkkk..',
+  '................'];
+const BOOK_PAL: Record<string, string> = { k: '#1a0f2e', m: '#7a3fc0', M: '#a56ae8', n: '#4b2080', w: '#f3e9d2', W: '#cdbf9a', y: '#ffd23f', s: '#e8c8ff' };
+let bookData: string | null = null;
+export function bookURL(): string {
+  if (bookData) return bookData;
+  const c = document.createElement('canvas'); c.width = c.height = 16;
+  const g = c.getContext('2d')!;
+  BOOK_ROWS.forEach((r, y) => [...r].forEach((ch, x) => { if (BOOK_PAL[ch]) { g.fillStyle = BOOK_PAL[ch]; g.fillRect(x, y, 1, 1); } }));
+  return (bookData = c.toDataURL());
+}

@@ -255,3 +255,56 @@ textarea.mc{resize:vertical;min-height:70px}
 @keyframes tout{to{transform:translateX(120%)}}
 @media (max-width:640px){#brand{font-size:24px}#newblock span{display:none}#bar{width:90px}}
 #root{display:contents}
+
+/* ---------- courses & recettes ---------- */
+#groc{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin-top:12px}
+#groceries{min-width:0;padding:14px 18px;border:4px solid;border-color:#373737 #fff #fff #373737;background:rgba(28,28,28,.96)}
+#gform{display:flex;gap:8px;margin:6px 0 6px;align-items:flex-start}
+#gform .ac{flex:1;min-width:0}
+#gform .mc{padding:4px 8px}
+#gform .btn{min-height:34px;padding:0 12px;font-size:24px;line-height:1}
+#gask{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0 8px;padding:6px 8px;background:rgba(232,162,31,.15);border:2px dashed #d9962a;color:#ffd75e}
+#gask .btn{min-height:30px;font-size:20px}
+.ghead{font-size:18px;color:#8fd1ff;margin:8px 0 2px;border-bottom:2px solid #444}
+.grow{display:flex;align-items:flex-start;gap:10px;padding:5px 4px;cursor:pointer;border:2px solid transparent}
+.grow:hover{background:rgba(255,255,255,.08);border-color:#777}
+.grow .tbox{display:grid;place-items:center;font-size:20px;line-height:1;color:#fff;text-shadow:2px 2px 0 #000}
+.grow .tbox.on{background:#4aa83a;box-shadow:inset 3px 3px 0 #8be07a,inset -3px -3px 0 #26641c}
+.grow .tt2{flex:1;min-width:0}
+.grow.got .tt2{color:#777;text-decoration:line-through}
+.grow.got{opacity:.65}
+.gdel{width:26px;height:26px;font-size:15px;flex:0 0 auto;opacity:.55}
+.grow:hover .gdel{opacity:1}
+.gfoot{display:flex;justify-content:flex-end;margin-top:12px}
+#recipebook{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px;min-width:0;cursor:pointer;color:#fff;
+  border:4px solid;border-color:#373737 #fff #fff #373737;background:rgba(28,28,28,.96);font-size:inherit}
+#recipebook:hover{background:rgba(60,32,92,.96)}
+#recipebook img{width:128px;height:128px;image-rendering:pixelated;animation:bookfloat 2.4s steps(6) infinite alternate}
+#recipebook:hover img{filter:brightness(1.25) drop-shadow(0 0 6px #c79bff)}
+.rbt{font-size:30px;color:#e8c8ff;text-shadow:2px 2px 0 #000}
+.rbs{font-size:19px;color:#aaa}
+@keyframes bookfloat{to{transform:translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){#recipebook img{animation:none}}
+.ac{position:relative}
+.acl{position:absolute;left:0;right:0;top:100%;z-index:30;margin:2px 0 0;padding:0;list-style:none;color:#303030;
+  background:#c6c6c6;border:3px solid #000;box-shadow:inset 3px 3px 0 #fff,inset -3px -3px 0 #555}
+.acl li{padding:3px 10px;cursor:pointer;font-size:22px}
+.acl li:hover,.acl li.on{background:#6477c4;color:#ffffa0}
+.rhead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.rhead h2{margin:0 0 4px}
+.rrow{display:flex;align-items:center;gap:10px;padding:7px 10px;margin-bottom:6px;cursor:pointer;color:#303030;
+  background:#b4b4b4;border:3px solid #000;box-shadow:inset 3px 3px 0 #d8d8d8,inset -3px -3px 0 #777}
+.rrow:hover{background:#c2c8ec}
+.rrow.picked{background:#7a7a7a;color:#555;box-shadow:inset 3px 3px 0 #8f8f8f,inset -3px -3px 0 #555}
+.rrow.picked .ri{color:#505050}
+.rtx{flex:1;min-width:0}
+.rn{font-size:24px;line-height:1.05}
+.ri{font-size:18px;font-style:italic;color:#505050;line-height:1.05;margin-top:2px}
+.rrow .qedit{color:#404040;border-color:#707070}
+#chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px;min-height:30px}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:1px 4px 1px 8px;font-size:21px;color:#303030;background:#b4b4b4;border:3px solid #000;box-shadow:inset 2px 2px 0 #d8d8d8,inset -2px -2px 0 #777}
+.chip.new{background:#ffe9a8}
+.chip b{color:#b02020;font-weight:normal}
+.chip button{background:none;border:0;cursor:pointer;color:#555;font-size:16px;padding:0 3px}
+.chip button:hover{color:#000}
+@media (max-width:860px){#groc{grid-template-columns:1fr}}

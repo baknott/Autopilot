@@ -1,4 +1,6 @@
-import type { AppState, Icon, LedgerEntry, LogEntry, Quest, ShopItem, SyncMeta, Todo, TreeNode } from '../types';
+import type { AppState, GroceryItem, Icon, Ingredient, LedgerEntry, LogEntry, Quest, Recipe, ShopItem, SyncMeta, Todo, TreeNode } from '../types';
+import { groceryId, ingId } from './ingredients';
+import { seedData } from './seed';
 import { isPeriod, PER } from './periods';
 import { isTheme, okIcon } from './sprites';
 import { addNode } from './tree';
@@ -65,6 +67,30 @@ export function normLedger(a: Raw): LedgerEntry[] {
   return a.filter((e: Raw) => e && typeof e === 'object' && typeof e.id === 'string' && e.id && Number.isFinite(e.d) && Number.isFinite(e.t) && !ids.has(e.id) && ids.add(e.id))
     .map((e: Raw): LedgerEntry => ({ id: e.id, t: e.t, d: Math.trunc(e.d), r: String(e.r || '').slice(0, 90) }));
 }
+export function normIngredients(a: Raw): Ingredient[] {
+  if (!Array.isArray(a)) return [];
+  const ids = new Set<string>();
+  return a.filter((i: Raw) => i && typeof i === 'object' && String(i.name || '').trim()).map((i: Raw): Ingredient => {
+    const name = String(i.name).trim().replace(/\s+/g, ' ').slice(0, 60);
+    return { id: ingId(name), name, kind: i.kind === 'other' ? 'other' : 'food' };
+  }).filter((i: Ingredient) => !ids.has(i.id) && ids.add(i.id));
+}
+export function normRecipes(a: Raw, known: Set<string>): Recipe[] {
+  if (!Array.isArray(a)) return [];
+  const ids = new Set<string>();
+  return a.filter((r: Raw) => r && typeof r === 'object' && String(r.title || '').trim()).map((r: Raw): Recipe => {
+    const id = typeof r.id === 'string' && r.id && !ids.has(r.id) ? r.id : 'r-' + uid(); ids.add(id);
+    const list: string[] = Array.isArray(r.ingredients) ? r.ingredients.filter((x: unknown): x is string => typeof x === 'string' && known.has(x)) : [];
+    return { id, title: String(r.title).trim().slice(0, 80), ingredients: [...new Set(list)] };
+  });
+}
+export function normGroceries(a: Raw, known: Set<string>): GroceryItem[] {
+  if (!Array.isArray(a)) return [];
+  const ids = new Set<string>();
+  return a.filter((g: Raw) => g && typeof g === 'object' && typeof g.ing === 'string' && known.has(g.ing))
+    .map((g: Raw): GroceryItem => ({ id: groceryId(g.ing), ing: g.ing, checked: !!g.checked }))
+    .filter((g: GroceryItem) => !ids.has(g.id) && ids.add(g.id));
+}
 export const sumLedger = (l: LedgerEntry[]): number => l.reduce((a, e) => a + e.d, 0);
 
 function numMap(o: Raw): Record<string, number> {
@@ -81,7 +107,7 @@ export function normSync(s: Raw): SyncMeta {
 }
 
 export function emptyState(): AppState {
-  return { nodes: {}, roots: [], active: null, quests: [], coins: 0, shop: [], log: [], todos: [], ledger: [], sync: newSync() };
+  return { nodes: {}, roots: [], active: null, quests: [], coins: 0, shop: [], log: [], todos: [], ledger: [], ingredients: [], recipes: [], groceries: [], sync: newSync() };
 }
 export function addCoins(S: AppState, d: number, why: string): void {
   if (!d) return;
@@ -121,20 +147,31 @@ export function normalize(o: Raw): AppState | null {
     }
     ledger = coins ? [{ id: 'init-' + uid(), t: Date.now(), d: coins, r: 'Reprise des données existantes' }] : [];
   }
+  // courses & recettes : sauvegarde d'avant leur création => recettes de départ (identifiants identiques sur tous les appareils)
+  let ingredients = normIngredients(o.ingredients), recipes: Recipe[];
+  if (Array.isArray(o.recipes)) recipes = normRecipes(o.recipes, new Set(ingredients.map(i => i.id)));
+  else {
+    const seed = seedData(), have = new Set(ingredients.map(i => i.id));
+    ingredients = ingredients.concat(seed.ingredients.filter(i => !have.has(i.id)));
+    recipes = seed.recipes;
+  }
+  const knownIng = new Set(ingredients.map(i => i.id));
   return {
+    ingredients, recipes, groceries: normGroceries(o.groceries, knownIng),
     nodes: N, roots, active: roots.includes(o.active) ? o.active : (roots[0] || null), quests, coins: sumLedger(ledger), ledger,
     shop: Array.isArray(o.shop) ? normShop(o.shop) : defaultShop(), log: normLog(o.log), todos: normTodos(o.todos), sync: normSync(o.sync),
   };
 }
 
 export function stateSig(st: AppState): string {
-  return hash(canon({ nodes: st.nodes, roots: st.roots, quests: st.quests, shop: st.shop, todos: st.todos, coins: st.coins }));
+  return hash(canon({ nodes: st.nodes, roots: st.roots, quests: st.quests, shop: st.shop, todos: st.todos, coins: st.coins, ingredients: st.ingredients, recipes: st.recipes, groceries: st.groceries }));
 }
 
 /** Arbre d'exemple affiché au tout premier lancement. */
 export function sample(): AppState {
   const S = emptyState();
   S.shop = defaultShop();
+  const seed = seedData(); S.ingredients = seed.ingredients; S.recipes = seed.recipes;
   const px = (v: string): Icon => ({ t: 'px', v }), em = (v: string): Icon => ({ t: 'emoji', v });
   const add = (t: string, d: string, ic: Icon, fr: 'task' | 'goal' | 'challenge', parent: string | null, bg: 'stone' = 'stone') => addNode(S, t, d, ic, fr, parent, bg);
   const r = add('Ma nouvelle vie', 'Le point de départ de mon grand changement.', px('tree'), 'challenge', null);

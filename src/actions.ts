@@ -1,4 +1,5 @@
-import type { Rect, Status, Zone } from './types';
+import type { IngKind, Rect, Status, Zone } from './types';
+import { findIngredient, groceryId, ingKey, mkIngredient } from './lib/ingredients';
 import { coinRain } from './lib/coinRain';
 import { keyOf, PER, prevKeyOf } from './lib/periods';
 import { addCoins, kc, newSync, nodeReward, normalize, sample, emptyState } from './lib/state';
@@ -101,8 +102,64 @@ export function importFile(f: File, done: () => void): void {
   rd.readAsText(f);
 }
 export function resetAll(): void {
-  if (confirm('Tout effacer : succès, quêtes, tâches, boutique et Kekocoins ? (Pense à exporter une sauvegarde avant.)')) {
+  if (confirm('Tout effacer : succès, quêtes, tâches, boutique, Kekocoins, courses et recettes ? (Pense à exporter une sauvegarde avant.)')) {
     const s = emptyState(); s.sync.epoch = Date.now();
     closeModal(); replaceState(s, true);
   }
 }
+
+/* ---------- liste de courses & recettes ---------- */
+/** Ajoute un article à la liste. Renvoie 'need-kind' si l'article est inconnu et que son type (Alimentaire / Autre) n'est pas encore choisi. */
+export function addGrocery(name: string, kind?: IngKind): 'added' | 'exists' | 'need-kind' | 'empty' {
+  const n = name.trim();
+  if (!ingKey(n)) return 'empty';
+  const ing = findIngredient(getState(), n);
+  if (!ing && !kind) return 'need-kind';
+  const ref = ing || mkIngredient(n, kind);
+  const cur = getState().groceries.find(g => g.id === groceryId(ref.id));
+  if (cur && !cur.checked) return 'exists';
+  mutate(S => {
+    if (!S.ingredients.some(i => i.id === ref.id)) S.ingredients.push(ref);
+    const g = S.groceries.find(x => x.id === groceryId(ref.id));
+    if (g) g.checked = false; else S.groceries.push({ id: groceryId(ref.id), ing: ref.id, checked: false });
+  });
+  return 'added';
+}
+export function toggleGrocery(id: string): void { mutate(S => { const g = S.groceries.find(x => x.id === id); if (g) g.checked = !g.checked; }); }
+export function removeGrocery(id: string): void { mutate(S => { S.groceries = S.groceries.filter(g => g.id !== id); }); }
+export function finishShopping(): void {
+  const g = getState().groceries;
+  if (!g.length || !g.every(x => x.checked)) return;
+  mutate(S => { S.groceries = []; });
+}
+/** Ajoute à la liste tous les ingrédients des recettes choisies (sans doublon). Renvoie le nombre d'articles ajoutés. */
+export function addRecipesToList(recipeIds: string[]): number {
+  let added = 0;
+  mutate(S => {
+    const ids = new Set<string>();
+    S.recipes.filter(r => recipeIds.includes(r.id)).forEach(r => r.ingredients.forEach(i => ids.add(i)));
+    ids.forEach(ing => {
+      if (!S.ingredients.some(i => i.id === ing)) return;
+      const g = S.groceries.find(x => x.id === groceryId(ing));
+      if (!g) { S.groceries.push({ id: groceryId(ing), ing, checked: false }); added++; }
+      else if (g.checked) { g.checked = false; added++; }
+    });
+  });
+  return added;
+}
+/** Crée ou modifie une recette ; les ingrédients inconnus sont ajoutés au catalogue (et un article « Autre » utilisé en recette devient alimentaire). */
+export function saveRecipe(id: string | undefined, title: string, names: string[]): void {
+  mutate(S => {
+    const ids: string[] = [];
+    names.forEach(n => {
+      const ref = mkIngredient(n);
+      const have = S.ingredients.find(i => i.id === ref.id);
+      if (!have) S.ingredients.push(ref); else if (have.kind !== 'food') have.kind = 'food';
+      if (!ids.includes(ref.id)) ids.push(ref.id);
+    });
+    const r = id ? S.recipes.find(x => x.id === id) : undefined;
+    if (r) { r.title = title; r.ingredients = ids; }
+    else S.recipes.push({ id: 'r-' + uid(), title, ingredients: ids });
+  });
+}
+export function deleteRecipe(id: string): void { mutate(S => { S.recipes = S.recipes.filter(r => r.id !== id); }); }

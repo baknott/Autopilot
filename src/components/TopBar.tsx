@@ -73,7 +73,7 @@ function BurgerMenu() {
 export function TopBar() {
   return (
     <div id="topbar">
-      <div id="brand">⛏ <b>Autopilot</b></div>
+      <div id="brand">⛏ <b>Succès</b> de ma nouvelle vie</div>
       <div id="newblock" draggable title="Glisse ce bloc sur un succès pour créer un nouveau succès à cet endroit (ou sur un onglet)"
         onDragStart={e => { dnd.cur = { kind: 'new' }; e.dataTransfer.setData('text/plain', 'new'); e.dataTransfer.effectAllowed = 'copy'; tip.hide(); closePop(); }}>
         <div className="node static"><div className="face"><div className="ico"><img className="pix" draggable={false} alt="" src={spriteURL('star')} /></div></div></div>

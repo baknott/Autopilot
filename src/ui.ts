@@ -8,7 +8,9 @@ export type ModalState =
   | { kind: 'node'; mode: 'new' | 'edit'; id?: string; target?: string; zone?: Zone }
   | { kind: 'quest'; id?: string; period?: Period }
   | { kind: 'shop' }
-  | { kind: 'shopEdit'; id?: string };
+  | { kind: 'shopEdit'; id?: string }
+  | { kind: 'recipes' }
+  | { kind: 'recipe'; id?: string };
 export type PopState = null | { kind: 'node' | 'todo'; id: string; rect: Rect };
 
 export const ui = createStore<{ modal: ModalState; pop: PopState }>({ modal: null, pop: null });
@@ -66,3 +68,7 @@ export const dnd: { cur: Drag | null } = { cur: null };
 export const dragUI = createStore<{ id: string | null; over: string | null }>({ id: null, over: null });
 export const useDragUI = () => useSyncExternalStore(dragUI.subscribe, dragUI.get);
 export function endDrag(): void { dnd.cur = null; dragUI.set({ id: null, over: null }); }
+
+/** Recettes cochées dans le livre (conservées quand on ouvre l'éditeur, vidées à la fermeture). */
+export const recipeSel = createStore<string[]>([]);
+export const useRecipeSel = () => useSyncExternalStore(recipeSel.subscribe, recipeSel.get);
