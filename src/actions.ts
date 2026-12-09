@@ -64,6 +64,13 @@ export function addTodo(title: string): void {
 }
 export function removeTodo(id: string): void { mutate(S => { S.todos = S.todos.filter(t => t.id !== id); }); }
 
+/* ---------- idées en vrac (même principe que les tâches, sans récompense) ---------- */
+export function addIdea(title: string): void {
+  const v = title.trim().slice(0, 120); if (!v) return;
+  mutate(S => { S.ideas.push({ id: uid(), title: v }); });
+}
+export function removeIdea(id: string): void { mutate(S => { S.ideas = S.ideas.filter(t => t.id !== id); }); }
+
 /* ---------- boutique ---------- */
 export function buyItem(id: string): void {
   const S0 = getState(), it = S0.shop.find(x => x.id === id);

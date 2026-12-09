@@ -1,8 +1,8 @@
 {
-  "name": "keko-succes",
+  "name": "autopilot",
   "private": true,
   "version": "1.0.0",
-  "description": "Succès de ma nouvelle vie : tableau de bord gamifié façon arbre de succès Minecraft (React + Vite + TypeScript + Firebase).",
+  "description": "Autopilot : tableau de bord gamifié façon arbre de succès Minecraft (React + Vite + TypeScript + Firebase).",
   "type": "module",
   "scripts": {
     "dev": "vite",

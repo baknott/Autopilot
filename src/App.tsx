@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Cloud } from './cloud/cloud';
+import { Ideas } from './components/Ideas';
 import { Groceries } from './components/Groceries';
 import { Modal } from './components/Modal';
 import { Floats, Toasts, Tooltip } from './components/Overlays';
@@ -59,6 +60,7 @@ export default function App() {
             <div id="side"><Quests /><Todos /></div>
           </div>
           <div id="groc"><Groceries /><RecipeBook /></div>
+          <Ideas />
         </div>
       </div>
       <div id="foot">Clique sur un succès : V = réalisé, X = abandonné · Glisse un succès sur un autre : au centre = sous-succès, bord haut/bas = même niveau · Glisse le fond pour te déplacer · Quêtes : clique pour cocher, elles se réinitialisent seules · Chaque réalisation rapporte des Kekocoins à dépenser dans la boutique</div>

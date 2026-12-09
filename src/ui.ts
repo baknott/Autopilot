@@ -11,7 +11,7 @@ export type ModalState =
   | { kind: 'shopEdit'; id?: string }
   | { kind: 'recipes' }
   | { kind: 'recipe'; id?: string };
-export type PopState = null | { kind: 'node' | 'todo'; id: string; rect: Rect };
+export type PopState = null | { kind: 'node' | 'todo' | 'idea'; id: string; rect: Rect };
 
 export const ui = createStore<{ modal: ModalState; pop: PopState }>({ modal: null, pop: null });
 export const useUI = () => useSyncExternalStore(ui.subscribe, ui.get);

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
-import { removeNode, removeTodo, setStatus } from '../actions';
+import { removeIdea, removeNode, removeTodo, setStatus } from '../actions';
 import { count } from '../lib/tree';
 import type { Status } from '../types';
 import { useAppState } from '../store';
@@ -31,17 +31,21 @@ export function Pop() {
   }, [pop]);
 
   if (!pop) return null;
-  if (pop.kind === 'todo') {
-    const t = S.todos.find(x => x.id === pop.id); if (!t) return null;
-    const done = (v: boolean) => { closePop(); removeTodo(t.id); if (v) toast({ title: t.title, icon: { t: 'px', v: 'flag' }, frame: 'task' }, 'Tâche terminée !'); };
+  if (pop.kind === 'todo' || pop.kind === 'idea') {
+    const idea = pop.kind === 'idea';
+    const t = (idea ? S.ideas : S.todos).find(x => x.id === pop.id); if (!t) return null;
+    const done = (v: boolean) => {
+      closePop(); if (idea) removeIdea(t.id); else removeTodo(t.id);
+      if (v) toast(idea ? { title: t.title, icon: { t: 'emoji', v: '💡' }, frame: 'task' } : { title: t.title, icon: { t: 'px', v: 'flag' }, frame: 'task' }, idea ? 'Idée réalisée !' : 'Tâche terminée !');
+    };
     return (
-      <div id="pop" ref={ref} style={{ display: 'block' }} data-id={'t:' + t.id}>
+      <div id="pop" ref={ref} style={{ display: 'block' }} data-id={(idea ? 'i:' : 't:') + t.id}>
         <div className="pt">{t.title}</div>
         <div className="st">
-          <button className="sq v" title="Terminée" onClick={() => done(true)}>V</button>
+          <button className="sq v" title={idea ? 'Réalisée' : 'Terminée'} onClick={() => done(true)}>V</button>
           <button className="sq x" title="Abandonnée" onClick={() => done(false)}>X</button>
         </div>
-        <div className="phint">V = terminée · X = abandonnée. La tâche sort de la liste. Clique ailleurs pour annuler.</div>
+        <div className="phint">{idea ? 'V = réalisée · X = abandonnée. L’idée sort de la liste. Clique ailleurs pour annuler.' : 'V = terminée · X = abandonnée. La tâche sort de la liste. Clique ailleurs pour annuler.'}</div>
       </div>
     );
   }

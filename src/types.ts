@@ -34,6 +34,7 @@ export interface AppState {
   shop: ShopItem[];
   log: LogEntry[];
   todos: Todo[];
+  ideas: Todo[];
   ledger: LedgerEntry[];
   ingredients: Ingredient[];
   recipes: Recipe[];

@@ -1,4 +1,4 @@
-# ⛏ Succès de ma nouvelle vie
+# ⛏ Autopilot
 
 Tableau de bord gamifié façon « arbre de succès » Minecraft : arbre de succès en glisser-déposer, quêtes
 quotidiennes / hebdomadaires / mensuelles, tâches ponctuelles, Kekocoins et boutique de récompenses,
