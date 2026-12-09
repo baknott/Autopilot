@@ -4,7 +4,12 @@ import App from './App';
 import { Cloud } from './cloud/cloud';
 import { createFirebaseAdapter } from './cloud/firebase';
 import { setSavedHook } from './store';
+import { applyTheme } from './lib/themes';
+import { getState } from './store';
 import './styles.css';
+import './themes.css';
+
+applyTheme(getState().prefs.theme); // thème enregistré, appliqué avant le premier affichage
 
 // synchronisation cloud : chaque sauvegarde locale déclenche un envoi (anti-rebond)
 setSavedHook(() => Cloud.touch());

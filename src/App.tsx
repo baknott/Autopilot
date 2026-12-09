@@ -12,6 +12,7 @@ import { Todos } from './components/Todos';
 import { TopBar } from './components/TopBar';
 import { TreeView } from './components/TreeView';
 import { bgStyle } from './lib/sprites';
+import { applyTheme } from './lib/themes';
 import { count } from './lib/tree';
 import { useAppState } from './store';
 import { closeModal, closePop, useUI } from './ui';
@@ -38,6 +39,8 @@ function Header() {
 export default function App() {
   const { modal } = useUI();
 
+  const theme = useAppState().prefs.theme;
+  useEffect(() => { applyTheme(theme); }, [theme]); // le thème peut changer depuis un autre appareil
   useEffect(() => { // fond « terre » de la page
     Object.assign(document.body.style, bgStyle('dirt', .78, 'fixed,fixed'));
   }, []);

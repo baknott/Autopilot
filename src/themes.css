@@ -1,0 +1,116 @@
+/* Thèmes graphiques : chaque thème définit des variables ; les règles ci-dessous s'appliquent à tout thème autre que « Classique ». */
+html[data-theme]{--wall-size:64px 64px;--body-tint:rgba(0,0,0,0)}
+
+html[data-theme="backrooms"]{
+  --body-tint:rgba(0,0,0,0);
+  --top:rgba(84,72,18,.92);--topb:#2e2706;--brand:#fff9d0;--brand2:#fff3a6;--brand-sh:#3a3208;--foot:#4a4010;
+  --frame:#c4b252;--frame-hi:#ece08a;--frame-lo:#7f6f26;--title:#3b3206;
+  --tab:#a99739;--tab-hi:#cdbc5c;--tab-lo:#7d6d26;--tab-a:#dccd6e;--tab-a-hi:#f7edaa;--tab-a-lo:#8a7a2c;
+  --vp-tint:rgba(60,48,0,.38);
+  --panel:rgba(52,44,10,.95);--pb-d:#2a2305;--pb-l:#e0d27a;--accent:#ffe978;--sub:#d9c96c;
+  --btn:#9c8b3a;--btn-hi:#d3c264;--btn-lo:#5f5217;--btn-h:#b8a44a;--btn-txt:#fff9d0;
+  --gold:#d9a52a;--gold-hi:#ffd96b;--gold-lo:#8f5f08;--gold-h:#ecb83a;
+  --wallet:#2c2506;--wallet-ring:#8a7a2c;--field:#1e1a05;--field-bd:#8a7a2c;--field-txt:#fff3a6;
+  --win:#c4b252;--win-hi:#ece08a;--win-lo:#7f6f26;--win-txt:#3b3206;--item:#a99739;--item-hi:#cdbc5c;--item-lo:#7d6d26;
+  --rb:#fff3a6;--rb-h:rgba(92,78,16,.96)}
+html[data-theme="nether"]{
+  --body-tint:rgba(20,0,0,.55);
+  --top:rgba(30,6,6,.85);--topb:#000;--brand:#ff8a1e;--brand2:#ffb347;--brand-sh:#4a0f0f;--foot:#d99a7a;
+  --frame:#4a3a3a;--frame-hi:#7a5f5f;--frame-lo:#231616;--title:#f1c9a0;
+  --tab:#3d2e2e;--tab-hi:#66504f;--tab-lo:#1d1212;--tab-a:#6a4a46;--tab-a-hi:#9a7570;--tab-a-lo:#2a1818;
+  --vp-tint:rgba(30,0,0,.45);
+  --panel:rgba(24,8,8,.96);--pb-d:#000;--pb-l:#8a4a3a;--accent:#ff9d3a;--sub:#ffb98a;
+  --btn:#6a3a34;--btn-hi:#a5665c;--btn-lo:#3a1a16;--btn-h:#8a4a42;--btn-txt:#fff;
+  --gold:#e0701a;--gold-hi:#ffb066;--gold-lo:#8a3a05;--gold-h:#f08a30;
+  --wallet:#1a0808;--wallet-ring:#a8481a;--field:#000;--field-bd:#8a4a3a;--field-txt:#fff;
+  --win:#5a4444;--win-hi:#8a6f6f;--win-lo:#2a1a1a;--win-txt:#f6e0c8;--item:#6a5252;--item-hi:#8a6f6f;--item-lo:#3a2626;
+  --rb:#ffb347;--rb-h:rgba(80,24,12,.96)}
+html[data-theme="ocean"]{
+  --body-tint:rgba(0,20,40,.62);
+  --top:rgba(4,22,34,.88);--topb:#000;--brand:#c8fff6;--brand2:#7ff3e0;--brand-sh:#06303c;--foot:#9fd8d0;
+  --frame:#7fb8b4;--frame-hi:#bfeee8;--frame-lo:#3b6e72;--title:#0e3a44;
+  --tab:#5f9c9c;--tab-hi:#95cfcb;--tab-lo:#2f5e62;--tab-a:#a9e0da;--tab-a-hi:#e2fffb;--tab-a-lo:#3b6e72;
+  --vp-tint:rgba(0,25,45,.5);
+  --panel:rgba(6,26,40,.95);--pb-d:#021018;--pb-l:#6fd6cc;--accent:#7ff3e0;--sub:#8fd1ff;
+  --btn:#3d7f86;--btn-hi:#7fc4c8;--btn-lo:#1d4850;--btn-h:#4f97a0;--btn-txt:#fff;
+  --gold:#2fb5a5;--gold-hi:#8ff0e2;--gold-lo:#136e66;--gold-h:#43c9b8;
+  --wallet:#06202c;--wallet-ring:#2f9a95;--field:#021018;--field-bd:#3b8a90;--field-txt:#c8fff6;
+  --win:#7fb8b4;--win-hi:#bfeee8;--win-lo:#3b6e72;--win-txt:#0e3a44;--item:#5f9c9c;--item-hi:#95cfcb;--item-lo:#2f5e62;
+  --rb:#7ff3e0;--rb-h:rgba(10,52,68,.96)}
+html[data-theme="forest"]{
+  --body-tint:rgba(0,20,0,.5);
+  --top:rgba(14,28,10,.9);--topb:#050c04;--brand:#d6f58a;--brand2:#a8e063;--brand-sh:#1d3a12;--foot:#b9d9a0;
+  --frame:#8a6a3d;--frame-hi:#b8925a;--frame-lo:#4f3a1d;--title:#2a1c08;
+  --tab:#6e5330;--tab-hi:#98774a;--tab-lo:#3a2a12;--tab-a:#a98458;--tab-a-hi:#d3ad7a;--tab-a-lo:#5b4220;
+  --vp-tint:rgba(5,25,5,.45);
+  --panel:rgba(14,28,12,.96);--pb-d:#050c04;--pb-l:#7fb85a;--accent:#b6f06a;--sub:#9fd98a;
+  --btn:#5b7f3a;--btn-hi:#8fbf62;--btn-lo:#2f4a1c;--btn-h:#6e9648;--btn-txt:#fff;
+  --gold:#d9962a;--gold-hi:#ffd36b;--gold-lo:#9a5a08;--gold-h:#eca83a;
+  --wallet:#0e1c0a;--wallet-ring:#4f7a2a;--field:#060f04;--field-bd:#5f8f3a;--field-txt:#e8ffd0;
+  --win:#a98458;--win-hi:#d3ad7a;--win-lo:#5b4220;--win-txt:#2a1c08;--item:#8a6a3d;--item-hi:#b8925a;--item-lo:#4f3a1d;
+  --rb:#b6f06a;--rb-h:rgba(30,56,20,.96)}
+
+/* fonds (écrasent les styles en ligne) */
+html[data-theme] body{background-image:linear-gradient(var(--body-tint),var(--body-tint)),var(--wall)!important;background-size:auto,var(--wall-size)!important;background-attachment:scroll!important}
+html[data-theme] #viewport{background-image:linear-gradient(var(--vp-tint),var(--vp-tint)),var(--wall)!important;background-size:auto,var(--wall-size)!important}
+html[data-theme="backrooms"] body{background-color:#cdbc5c}
+html[data-theme="backrooms"] body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;
+  background:radial-gradient(ellipse at 50% -10%,rgba(255,252,210,.55),rgba(255,252,210,0) 55%),radial-gradient(ellipse at 50% 50%,rgba(0,0,0,0) 55%,rgba(40,32,0,.45) 100%)}
+html[data-theme="backrooms"] #win,html[data-theme="backrooms"] #foot{position:relative;z-index:2}
+html[data-theme="backrooms"] #topbar{position:relative;z-index:3}
+
+/* barre du haut, fenêtre */
+html[data-theme] #topbar{background:var(--top);border-bottom-color:var(--topb)}
+html[data-theme] #brand{color:var(--brand2);text-shadow:3px 3px 0 var(--brand-sh)}
+html[data-theme] #brand b{color:var(--brand)}
+html[data-theme] #foot{color:var(--foot);text-shadow:none}
+html[data-theme] #frame{background:var(--frame);box-shadow:inset 4px 4px 0 var(--frame-hi),inset -4px -4px 0 var(--frame-lo)}
+html[data-theme] #titlebar{color:var(--title)}
+html[data-theme] .tab{background:var(--tab);box-shadow:inset 4px 4px 0 var(--tab-hi),inset -4px 0 0 var(--tab-lo)}
+html[data-theme] .tab:hover{background:var(--tab-hi)}
+html[data-theme] .tab.active{background:var(--tab-a);box-shadow:inset 4px 4px 0 var(--tab-a-hi),inset -4px 0 0 var(--tab-a-lo)}
+html[data-theme] .tab.plus{color:var(--title)}
+
+/* panneaux sombres */
+html[data-theme] #quests,html[data-theme] #todo,html[data-theme] #groceries,html[data-theme] #ideas,html[data-theme] #recipebook{
+  background:var(--panel);border-color:var(--pb-d) var(--pb-l) var(--pb-l) var(--pb-d)}
+html[data-theme] .qhead,html[data-theme] .qst{color:var(--accent)}
+html[data-theme] .qreset,html[data-theme] .qcount{color:var(--sub)}
+html[data-theme] .rbt{color:var(--rb)}
+html[data-theme] #recipebook:hover{background:var(--rb-h)}
+html[data-theme] #wallet{background:var(--wallet);box-shadow:inset 0 0 0 3px var(--wallet-ring)}
+html[data-theme] #wallet:hover{box-shadow:inset 0 0 0 3px var(--accent)}
+html[data-theme] .mc{background:var(--field);border-color:var(--field-bd);color:var(--field-txt)}
+html[data-theme] .mc:focus{border-color:var(--accent)}
+
+/* boutons */
+html[data-theme] .btn{background:var(--btn);color:var(--btn-txt);box-shadow:inset 4px 4px 0 var(--btn-hi),inset -4px -4px 0 var(--btn-lo)}
+html[data-theme] .btn:hover{background:var(--btn-h);color:#fff}
+html[data-theme] .btn:active{box-shadow:inset 4px 4px 0 var(--btn-lo),inset -4px -4px 0 var(--btn-hi)}
+html[data-theme] .btn.gold{background:var(--gold);box-shadow:inset 4px 4px 0 var(--gold-hi),inset -4px -4px 0 var(--gold-lo)}
+html[data-theme] .btn.gold:hover{background:var(--gold-h);color:#fff}
+html[data-theme] .btn.danger:hover{background:#b04040;box-shadow:inset 4px 4px 0 #e08080,inset -4px -4px 0 #6a1c1c}
+html[data-theme] .btn:disabled,html[data-theme] .btn:disabled:hover{background:#555;color:#999;box-shadow:inset 4px 4px 0 #777,inset -4px -4px 0 #333}
+html[data-theme] .frames .btn.sel{background:var(--gold);box-shadow:inset 4px 4px 0 var(--gold-hi),inset -4px -4px 0 var(--gold-lo)}
+
+/* fenêtres claires (éditeurs, menu, menu au clic) */
+html[data-theme] #panel,html[data-theme] #pop,html[data-theme] #menu{background:var(--win);color:var(--win-txt);box-shadow:inset 4px 4px 0 var(--win-hi),inset -4px -4px 0 var(--win-lo)}
+html[data-theme] #synctxt{color:var(--win-txt)}
+html[data-theme] #pop .phint,html[data-theme] .shophint,html[data-theme] .logl,html[data-theme] .shopitem .sd{color:var(--win-txt);opacity:.8}
+html[data-theme] .shopitem,html[data-theme] .rrow,html[data-theme] .chip{background:var(--item);box-shadow:inset 3px 3px 0 var(--item-hi),inset -3px -3px 0 var(--item-lo);color:var(--win-txt)}
+html[data-theme] .rrow:hover{filter:brightness(1.12)}
+html[data-theme] .rrow.picked{background:#7a7a7a;filter:grayscale(.6) brightness(.8)}
+html[data-theme] .ib{background:var(--item);box-shadow:inset 3px 3px 0 var(--item-hi),inset -3px -3px 0 var(--item-lo)}
+html[data-theme] .ib.sel{background:#ffe9a8}
+html[data-theme] #shopbal,html[data-theme] .price{color:var(--win-txt)}
+
+/* roue de thèmes (menu burger) — tous thèmes, y compris Classique */
+.wheelbox{display:flex;flex-direction:column;align-items:center;gap:2px;padding:2px 2px 10px;border-bottom:3px solid #888}
+.wheelhead{font-size:19px;color:#303030}
+.wheel{position:relative;width:132px;height:132px}
+.wheelname{font-size:22px;color:#303030;line-height:1}
+html[data-theme] .wheelhead,html[data-theme] .wheelname{color:var(--win-txt)}
+.wheel button{position:absolute;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;border:4px solid #000;padding:0;cursor:pointer;
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}
+.wheel button:hover{transform:scale(1.12)}
+.wheel button.on{outline:4px solid #ffd75e;outline-offset:1px}

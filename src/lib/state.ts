@@ -1,5 +1,6 @@
 import type { AppState, GroceryItem, Icon, Ingredient, LedgerEntry, LogEntry, Quest, Recipe, ShopItem, SyncMeta, Todo, TreeNode } from '../types';
 import { groceryId, ingId } from './ingredients';
+import { isThemeId } from './themes';
 import { seedData } from './seed';
 import { isPeriod, PER } from './periods';
 import { isTheme, okIcon } from './sprites';
@@ -107,7 +108,7 @@ export function normSync(s: Raw): SyncMeta {
 }
 
 export function emptyState(): AppState {
-  return { nodes: {}, roots: [], active: null, quests: [], coins: 0, shop: [], log: [], todos: [], ideas: [], ledger: [], ingredients: [], recipes: [], groceries: [], sync: newSync() };
+  return { nodes: {}, roots: [], active: null, quests: [], coins: 0, shop: [], log: [], todos: [], ideas: [], prefs: { theme: 'classic' }, ledger: [], ingredients: [], recipes: [], groceries: [], sync: newSync() };
 }
 export function addCoins(S: AppState, d: number, why: string): void {
   if (!d) return;
@@ -159,7 +160,7 @@ export function normalize(o: Raw): AppState | null {
   return {
     ingredients, recipes, groceries: normGroceries(o.groceries, knownIng),
     nodes: N, roots, active: roots.includes(o.active) ? o.active : (roots[0] || null), quests, coins: sumLedger(ledger), ledger,
-    shop: Array.isArray(o.shop) ? normShop(o.shop) : defaultShop(), log: normLog(o.log), todos: normTodos(o.todos), ideas: normTodos(o.ideas), sync: normSync(o.sync),
+    shop: Array.isArray(o.shop) ? normShop(o.shop) : defaultShop(), log: normLog(o.log), todos: normTodos(o.todos), ideas: normTodos(o.ideas), prefs: { theme: isThemeId(o.prefs && o.prefs.theme) ? o.prefs.theme : 'classic' }, sync: normSync(o.sync),
   };
 }
 

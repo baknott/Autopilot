@@ -3,6 +3,8 @@ export interface Icon { t: IconKind; v: string }
 export type Frame = 'task' | 'goal' | 'challenge';
 export type Status = 'todo' | 'done' | 'fail';
 export type ThemeKey = 'stone' | 'dirt' | 'wood' | 'nether' | 'end';
+export type ThemeId = 'classic' | 'backrooms' | 'nether' | 'ocean' | 'forest';
+export interface Prefs { theme: ThemeId }
 export type Period = 'daily' | 'weekly' | 'monthly';
 export type Zone = 'child' | 'before' | 'after';
 
@@ -35,6 +37,7 @@ export interface AppState {
   log: LogEntry[];
   todos: Todo[];
   ideas: Todo[];
+  prefs: Prefs;
   ledger: LedgerEntry[];
   ingredients: Ingredient[];
   recipes: Recipe[];

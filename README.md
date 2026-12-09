@@ -13,6 +13,10 @@ synchronisation multi-appareils via Firebase (Google + Firestore).
 - **Catalogue d'ingrédients** : les nouveaux ingrédients saisis dans une recette sont ajoutés automatiquement (marqués `*` seulement dans la fenêtre de création). Les recettes de départ sont dans `src/lib/seed.ts`.
 - Tout est synchronisé via Firebase comme le reste.
 
+## Thèmes
+
+Roue de choix dans le menu burger : Classique, Backrooms, Nether, Océan, Forêt. Le thème est enregistré sur le compte (synchronisé). Les thèmes sont définis par des variables CSS dans `src/themes.css` ; les textures sont générées dans `src/lib/themes.ts`.
+
 ## Démarrer
 
 ```bash

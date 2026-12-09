@@ -5,6 +5,7 @@ import { giftURL, spriteURL } from '../lib/sprites';
 import { useAppState } from '../store';
 import { closePop, dnd, tip, useBumps } from '../ui';
 import { Coin } from './Icons';
+import { ThemeWheel } from './ThemeWheel';
 
 function Wallet() {
   const S = useAppState();
@@ -55,11 +56,12 @@ function BurgerMenu() {
     <div id="burgerwrap">
       <button className="btn" id="burger" title="Menu" aria-label="Menu" aria-expanded={open} aria-controls="menu" data-sync={cs.state}
         onClick={e => { e.stopPropagation(); closePop(); setOpen(o => !o); }}><span className="bars" /></button>
-      <div id="menu" hidden={!open} onClick={e => { if ((e.target as Element).closest('button')) setOpen(false); }}>
+      <div id="menu" hidden={!open} onClick={e => { const t = e.target as Element; if (t.closest('button') && !t.closest('.wheel')) setOpen(false); }}>
         <div id="syncbox">
           <div id="synctxt">{txt}</div>
           <button className="btn gold" id="bAuth" hidden={!btn} disabled={disabled} onClick={() => { if (cs.user) void Cloud.signOut(); else void Cloud.signIn(); }}>{btn}</button>
         </div>
+        <ThemeWheel />
         <button className="btn" id="bExport" onClick={exportData}>💾 Exporter</button>
         <button className="btn" id="bImport" onClick={() => file.current?.click()}>📂 Importer</button>
         <button className="btn danger" id="bReset" onClick={resetAll}>🗑 Tout effacer</button>

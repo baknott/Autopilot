@@ -13,6 +13,7 @@ function entities(st: AppState): Array<[string, unknown]> {
   st.quests.forEach(o => out.push(['q:' + o.id, o]));
   st.todos.forEach(o => out.push(['t:' + o.id, o]));
   st.ideas.forEach(o => out.push(['d:' + o.id, o]));
+  out.push(['p:prefs', st.prefs]);
   st.shop.forEach(o => out.push(['s:' + o.id, o]));
   st.ingredients.forEach(o => out.push(['i:' + o.id, o]));
   st.recipes.forEach(o => out.push(['r:' + o.id, o]));
@@ -35,7 +36,7 @@ export const isPristine = (st: AppState): boolean => !!st.sync.freshSig && st.sy
 
 export function wireStr(st: AppState): string {
   return canon({
-    v: 2, nodes: st.nodes, roots: st.roots, quests: st.quests, shop: st.shop, todos: st.todos, ideas: st.ideas, ledger: st.ledger, log: st.log, ingredients: st.ingredients, recipes: st.recipes, groceries: st.groceries,
+    v: 2, nodes: st.nodes, roots: st.roots, quests: st.quests, shop: st.shop, todos: st.todos, ideas: st.ideas, prefs: st.prefs, ledger: st.ledger, log: st.log, ingredients: st.ingredients, recipes: st.recipes, groceries: st.groceries,
     sync: { u: st.sync.u, tomb: st.sync.tomb, epoch: st.sync.epoch || 0 },
   });
 }
@@ -79,7 +80,7 @@ export function mergeStates(L: AppState, R: AppState): AppState {
   const lu = L.sync.u, ru = R.sync.u, now = Date.now();
   const tomb: Record<string, number> = {};
   [R.sync.tomb, L.sync.tomb].forEach(t => Object.keys(t).forEach(k => { tomb[k] = Math.max(tomb[k] || 0, t[k]); }));
-  const M: AppState = { nodes: {}, roots: [], active: L.active, quests: [], shop: [], todos: [], ideas: [], ledger: [], log: [], ingredients: [], recipes: [], groceries: [], coins: 0, sync: { u: {}, h: {}, tomb: {}, epoch: le, freshSig: null } };
+  const M: AppState = { nodes: {}, roots: [], active: L.active, quests: [], shop: [], todos: [], ideas: [], prefs: L.prefs, ledger: [], log: [], ingredients: [], recipes: [], groceries: [], coins: 0, sync: { u: {}, h: {}, tomb: {}, epoch: le, freshSig: null } };
   const pick = <T>(key: string, lo: T | undefined, ro: T | undefined): T | null => {
     const a = lo ? (lu[key] || 0) : -1, b = ro ? (ru[key] || 0) : -1;
     const w = a >= b ? lo : ro, wu = Math.max(a, b);
@@ -98,6 +99,7 @@ export function mergeStates(L: AppState, R: AppState): AppState {
   M.quests = list('q:', L.quests, R.quests);
   M.todos = list('t:', L.todos, R.todos);
   M.ideas = list('d:', L.ideas, R.ideas);
+  M.prefs = pick('p:prefs', L.prefs, R.prefs) ?? cloneJ(L.prefs); // réglages (thème) : le plus récent gagne
   M.shop = list('s:', L.shop, R.shop, (o, x, y) => { o.count = Math.max(x ? x.count : 0, y ? y.count : 0); });
   M.ingredients = list('i:', L.ingredients, R.ingredients);
   M.recipes = list('r:', L.recipes, R.recipes);

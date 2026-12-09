@@ -1,4 +1,4 @@
-import type { IngKind, Rect, Status, Zone } from './types';
+import type { IngKind, Rect, Status, ThemeId, Zone } from './types';
 import { findIngredient, groceryId, ingKey, mkIngredient } from './lib/ingredients';
 import { coinRain } from './lib/coinRain';
 import { keyOf, PER, prevKeyOf } from './lib/periods';
@@ -71,6 +71,9 @@ export function addIdea(title: string): void {
 }
 export function removeIdea(id: string): void { mutate(S => { S.ideas = S.ideas.filter(t => t.id !== id); }); }
 
+/* ---------- thème (enregistré sur le compte) ---------- */
+export function setTheme(theme: ThemeId): void { if (getState().prefs.theme !== theme) mutate(S => { S.prefs.theme = theme; }); }
+
 /* ---------- boutique ---------- */
 export function buyItem(id: string): void {
   const S0 = getState(), it = S0.shop.find(x => x.id === id);
@@ -98,7 +101,7 @@ export function exportData(): void {
 export function importFile(f: File, done: () => void): void {
   const rd = new FileReader();
   rd.onload = () => {
-    let o: ReturnType<typeof normalize> = null; try { o = normalize(JSON.parse(String(rd.result))); } catch { /* fichier invalide */ }
+    let o: ReturnType<typeof normalize> = null; try { const raw = JSON.parse(String(rd.result)); o = normalize(raw); if (o && !(raw && raw.prefs)) o.prefs = getState().prefs; } catch { /* fichier invalide */ }
     if (!o) alert('Fichier invalide.');
     else if (confirm('Remplacer toutes tes données actuelles (sur tous tes appareils synchronisés) par celles du fichier ?')) {
       o.sync = newSync(); o.sync.epoch = Date.now(); // « epoch » récent : les autres appareils adoptent ce contenu tel quel
@@ -110,7 +113,7 @@ export function importFile(f: File, done: () => void): void {
 }
 export function resetAll(): void {
   if (confirm('Tout effacer : succès, quêtes, tâches, boutique, Kekocoins, courses et recettes ? (Pense à exporter une sauvegarde avant.)')) {
-    const s = emptyState(); s.sync.epoch = Date.now();
+    const s = emptyState(); s.sync.epoch = Date.now(); s.prefs = getState().prefs; // le thème est conservé
     closeModal(); replaceState(s, true);
   }
 }
