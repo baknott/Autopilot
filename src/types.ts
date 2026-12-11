@@ -37,6 +37,7 @@ export interface AppState {
   log: LogEntry[];
   todos: Todo[];
   ideas: Todo[];
+  earnings: Earning[];
   prefs: Prefs;
   ledger: LedgerEntry[];
   ingredients: Ingredient[];
@@ -51,6 +52,10 @@ export interface Ingredient { id: string; name: string; kind: IngKind }
 export interface Recipe { id: string; title: string; ingredients: string[] }
 /** Un article de la liste de courses (id = « g- » + id de l'ingrédient : pas de doublon possible). */
 export interface GroceryItem { id: string; ing: string; checked: boolean }
+
+/** Gain du jour saisi depuis un appareil (en centimes). Un compteur par jour ET par appareil : le total du jour = la somme,
+ *  donc deux appareils qui saisissent en même temps ne s'écrasent jamais. */
+export interface Earning { id: string; day: string; dev: string; c: number }
 
 export interface Rect { left: number; top: number; right: number; bottom: number; width: number; height: number }
 

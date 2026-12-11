@@ -5,7 +5,8 @@ import { keyOf, PER, prevKeyOf } from './lib/periods';
 import { addCoins, kc, newSync, nodeReward, normalize, sample, emptyState } from './lib/state';
 import { attach, detach, isDesc, removeNode as rmNode, rootOf } from './lib/tree';
 import { uid } from './lib/util';
-import { getState, mutate, replaceState } from './store';
+import { dayTotal } from './lib/earnings';
+import { deviceId, getState, mutate, replaceState } from './store';
 import { closeModal, coinFx, openModal, toast, toRect } from './ui';
 
 /* ---------- succès ---------- */
@@ -71,6 +72,18 @@ export function addIdea(title: string): void {
 }
 export function removeIdea(id: string): void { mutate(S => { S.ideas = S.ideas.filter(t => t.id !== id); }); }
 
+/* ---------- gains du jour (en centimes) ---------- */
+export function addEarning(deltaCents: number): void {
+  const day = keyOf('daily', new Date()), dev = deviceId(), id = day + '~' + dev;
+  const total = dayTotal(getState().earnings, day);
+  const d = deltaCents < 0 ? -Math.min(-deltaCents, total) : deltaCents; // jamais en dessous de 0 € sur la journée
+  if (!d) return;
+  mutate(S => {
+    const e = S.earnings.find(x => x.id === id);
+    if (e) e.c += d; else S.earnings.push({ id, day, dev, c: d });
+  });
+}
+
 /* ---------- thème (enregistré sur le compte) ---------- */
 export function setTheme(theme: ThemeId): void { if (getState().prefs.theme !== theme) mutate(S => { S.prefs.theme = theme; }); }
 
@@ -112,7 +125,7 @@ export function importFile(f: File, done: () => void): void {
   rd.readAsText(f);
 }
 export function resetAll(): void {
-  if (confirm('Tout effacer : succès, quêtes, tâches, boutique, Kekocoins, courses et recettes ? (Pense à exporter une sauvegarde avant.)')) {
+  if (confirm('Tout effacer : succès, quêtes, tâches, boutique, Kekocoins, courses, recettes et gains ? (Pense à exporter une sauvegarde avant.)')) {
     const s = emptyState(); s.sync.epoch = Date.now(); s.prefs = getState().prefs; // le thème est conservé
     closeModal(); replaceState(s, true);
   }

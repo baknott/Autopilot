@@ -4,6 +4,16 @@ import { normalize, sample } from './lib/state';
 import { stamp } from './lib/sync';
 import { cloneJ, createStore } from './lib/util';
 
+export const DEVKEY = 'autopilot-device';
+/** Identifiant stable de cet appareil/navigateur (sert aux compteurs de gains). */
+export function deviceId(): string {
+  try {
+    let d = localStorage.getItem(DEVKEY);
+    if (!d || !/^[a-z0-9]{4,24}$/.test(d)) { d = Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4); localStorage.setItem(DEVKEY, d); }
+    return d;
+  } catch { return memDev; }
+}
+const memDev = Math.random().toString(36).slice(2, 10);
 export const KEY = 'mc-succes-v1';
 export const UKEY = 'mc-succes-uid';
 

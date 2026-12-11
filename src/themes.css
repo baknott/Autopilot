@@ -72,7 +72,7 @@ html[data-theme] .tab.active{background:var(--tab-a);box-shadow:inset 4px 4px 0 
 html[data-theme] .tab.plus{color:var(--title)}
 
 /* panneaux sombres */
-html[data-theme] #quests,html[data-theme] #todo,html[data-theme] #groceries,html[data-theme] #ideas,html[data-theme] #recipebook{
+html[data-theme] #quests,html[data-theme] #todo,html[data-theme] #groceries,html[data-theme] #ideas,html[data-theme] #money,html[data-theme] #recipebook{
   background:var(--panel);border-color:var(--pb-d) var(--pb-l) var(--pb-l) var(--pb-d)}
 html[data-theme] .qhead,html[data-theme] .qst{color:var(--accent)}
 html[data-theme] .qreset,html[data-theme] .qcount{color:var(--sub)}

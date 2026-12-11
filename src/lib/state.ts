@@ -1,4 +1,4 @@
-import type { AppState, GroceryItem, Icon, Ingredient, LedgerEntry, LogEntry, Quest, Recipe, ShopItem, SyncMeta, Todo, TreeNode } from '../types';
+import type { AppState, Earning, GroceryItem, Icon, Ingredient, LedgerEntry, LogEntry, Quest, Recipe, ShopItem, SyncMeta, Todo, TreeNode } from '../types';
 import { groceryId, ingId } from './ingredients';
 import { isThemeId } from './themes';
 import { seedData } from './seed';
@@ -92,6 +92,16 @@ export function normGroceries(a: Raw, known: Set<string>): GroceryItem[] {
     .map((g: Raw): GroceryItem => ({ id: groceryId(g.ing), ing: g.ing, checked: !!g.checked }))
     .filter((g: GroceryItem) => !ids.has(g.id) && ids.add(g.id));
 }
+export function normEarnings(a: Raw): Earning[] {
+  if (!Array.isArray(a)) return [];
+  const m = new Map<string, Earning>();
+  a.forEach((e: Raw) => {
+    if (!e || typeof e !== 'object' || typeof e.day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(e.day) || typeof e.dev !== 'string' || !e.dev || !Number.isFinite(e.c)) return;
+    const dev = e.dev.slice(0, 24), id = e.day + '~' + dev;
+    m.set(id, { id, day: e.day, dev, c: Math.max(-100000000, Math.min(100000000, Math.trunc(e.c))) });
+  });
+  return [...m.values()];
+}
 export const sumLedger = (l: LedgerEntry[]): number => l.reduce((a, e) => a + e.d, 0);
 
 function numMap(o: Raw): Record<string, number> {
@@ -108,7 +118,7 @@ export function normSync(s: Raw): SyncMeta {
 }
 
 export function emptyState(): AppState {
-  return { nodes: {}, roots: [], active: null, quests: [], coins: 0, shop: [], log: [], todos: [], ideas: [], prefs: { theme: 'classic' }, ledger: [], ingredients: [], recipes: [], groceries: [], sync: newSync() };
+  return { nodes: {}, roots: [], active: null, quests: [], coins: 0, shop: [], log: [], todos: [], ideas: [], earnings: [], prefs: { theme: 'classic' }, ledger: [], ingredients: [], recipes: [], groceries: [], sync: newSync() };
 }
 export function addCoins(S: AppState, d: number, why: string): void {
   if (!d) return;
@@ -160,12 +170,12 @@ export function normalize(o: Raw): AppState | null {
   return {
     ingredients, recipes, groceries: normGroceries(o.groceries, knownIng),
     nodes: N, roots, active: roots.includes(o.active) ? o.active : (roots[0] || null), quests, coins: sumLedger(ledger), ledger,
-    shop: Array.isArray(o.shop) ? normShop(o.shop) : defaultShop(), log: normLog(o.log), todos: normTodos(o.todos), ideas: normTodos(o.ideas), prefs: { theme: isThemeId(o.prefs && o.prefs.theme) ? o.prefs.theme : 'classic' }, sync: normSync(o.sync),
+    shop: Array.isArray(o.shop) ? normShop(o.shop) : defaultShop(), log: normLog(o.log), todos: normTodos(o.todos), ideas: normTodos(o.ideas), earnings: normEarnings(o.earnings), prefs: { theme: isThemeId(o.prefs && o.prefs.theme) ? o.prefs.theme : 'classic' }, sync: normSync(o.sync),
   };
 }
 
 export function stateSig(st: AppState): string {
-  return hash(canon({ nodes: st.nodes, roots: st.roots, quests: st.quests, shop: st.shop, todos: st.todos, ideas: st.ideas, coins: st.coins, ingredients: st.ingredients, recipes: st.recipes, groceries: st.groceries }));
+  return hash(canon({ nodes: st.nodes, roots: st.roots, quests: st.quests, shop: st.shop, todos: st.todos, ideas: st.ideas, earnings: st.earnings, coins: st.coins, ingredients: st.ingredients, recipes: st.recipes, groceries: st.groceries }));
 }
 
 /** Arbre d'exemple affiché au tout premier lancement. */
