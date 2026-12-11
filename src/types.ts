@@ -10,7 +10,7 @@ export type Zone = 'child' | 'before' | 'after';
 
 export interface TreeNode {
   id: string; title: string; desc: string; icon: Icon; frame: Frame; status: Status;
-  doneAt: number | null; parent: string | null; children: string[]; bg: ThemeKey; paid: number;
+  doneAt: number | null; parent: string | null; children: string[]; bg: ThemeKey; paid: number; reward: number;
 }
 export interface Quest {
   id: string; title: string; desc: string; icon: Icon; period: Period;
@@ -38,6 +38,10 @@ export interface AppState {
   todos: Todo[];
   ideas: Todo[];
   earnings: Earning[];
+  /** Cigarettes fumées : mêmes compteurs jour/appareil que les gains (c = nombre de cigarettes). */
+  smokes: Earning[];
+  /** Compteur « Malices » (même principe que les cigarettes). */
+  malices: Earning[];
   prefs: Prefs;
   ledger: LedgerEntry[];
   ingredients: Ingredient[];

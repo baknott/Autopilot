@@ -12,7 +12,8 @@ type Raw = any;
 
 /** Gain par succès selon la forme du bloc. */
 export const REW = { task: 2, goal: 5, challenge: 10 } as const;
-export const nodeReward = (n: Pick<TreeNode, 'frame'>): number => REW[n.frame] || REW.task;
+/** Kekocoins gagnés à l'accomplissement : valeur saisie sur le succès (ancien : selon la forme). */
+export const nodeReward = (n: Pick<TreeNode, 'frame'> & { reward?: number }): number => (Number.isFinite(n.reward) && n.reward! >= 0 ? n.reward! : REW[n.frame] || REW.task);
 export const kc = (n: number): string => (Math.abs(n) > 1 ? 'Kekocoins' : 'Kekocoin');
 
 export function normQuests(a: Raw): Quest[] {
@@ -118,7 +119,7 @@ export function normSync(s: Raw): SyncMeta {
 }
 
 export function emptyState(): AppState {
-  return { nodes: {}, roots: [], active: null, quests: [], coins: 0, shop: [], log: [], todos: [], ideas: [], earnings: [], prefs: { theme: 'classic' }, ledger: [], ingredients: [], recipes: [], groceries: [], sync: newSync() };
+  return { nodes: {}, roots: [], active: null, quests: [], coins: 0, shop: [], log: [], todos: [], ideas: [], earnings: [], smokes: [], malices: [], prefs: { theme: 'classic' }, ledger: [], ingredients: [], recipes: [], groceries: [], sync: newSync() };
 }
 export function addCoins(S: AppState, d: number, why: string): void {
   if (!d) return;
@@ -139,8 +140,9 @@ export function normalize(o: Raw): AppState | null {
       frame: ['task', 'goal', 'challenge'].includes(s.frame) ? s.frame : 'task',
       status: ['done', 'fail'].includes(s.status) ? s.status : 'todo',
       doneAt: typeof s.doneAt === 'number' ? s.doneAt : null, parent, children: [], bg: isTheme(s.bg) ? s.bg : 'stone',
-      paid: Number.isFinite(s.paid) && s.paid > 0 ? Math.floor(s.paid) : 0,
+      paid: Number.isFinite(s.paid) && s.paid > 0 ? Math.floor(s.paid) : 0, reward: 0,
     };
+    n.reward = Number.isFinite(s.reward) && s.reward >= 0 ? Math.min(99999, Math.floor(s.reward)) : nodeReward(n);
     N[id] = n;
     (Array.isArray(s.children) ? s.children : []).forEach((c: unknown) => { if (clean(c, id)) n.children.push(c as string); });
     return true;
@@ -170,12 +172,12 @@ export function normalize(o: Raw): AppState | null {
   return {
     ingredients, recipes, groceries: normGroceries(o.groceries, knownIng),
     nodes: N, roots, active: roots.includes(o.active) ? o.active : (roots[0] || null), quests, coins: sumLedger(ledger), ledger,
-    shop: Array.isArray(o.shop) ? normShop(o.shop) : defaultShop(), log: normLog(o.log), todos: normTodos(o.todos), ideas: normTodos(o.ideas), earnings: normEarnings(o.earnings), prefs: { theme: isThemeId(o.prefs && o.prefs.theme) ? o.prefs.theme : 'classic' }, sync: normSync(o.sync),
+    shop: Array.isArray(o.shop) ? normShop(o.shop) : defaultShop(), log: normLog(o.log), todos: normTodos(o.todos), ideas: normTodos(o.ideas), earnings: normEarnings(o.earnings), smokes: normEarnings(o.smokes), malices: normEarnings(o.malices), prefs: { theme: isThemeId(o.prefs && o.prefs.theme) ? o.prefs.theme : 'classic' }, sync: normSync(o.sync),
   };
 }
 
 export function stateSig(st: AppState): string {
-  return hash(canon({ nodes: st.nodes, roots: st.roots, quests: st.quests, shop: st.shop, todos: st.todos, ideas: st.ideas, earnings: st.earnings, coins: st.coins, ingredients: st.ingredients, recipes: st.recipes, groceries: st.groceries }));
+  return hash(canon({ nodes: st.nodes, roots: st.roots, quests: st.quests, shop: st.shop, todos: st.todos, ideas: st.ideas, earnings: st.earnings, smokes: st.smokes, malices: st.malices, coins: st.coins, ingredients: st.ingredients, recipes: st.recipes, groceries: st.groceries }));
 }
 
 /** Arbre d'exemple affiché au tout premier lancement. */

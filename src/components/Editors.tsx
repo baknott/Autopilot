@@ -20,6 +20,7 @@ export function NodeEditor({ mode, id, target, zone }: { mode: 'new' | 'edit'; i
   const [desc, setDesc] = useState(n ? n.desc : '');
   const [icon, setIcon] = useState<Icon>(n ? { ...n.icon } : { t: 'px', v: 'star' });
   const [frame, setFrame] = useState<Frame>(n ? n.frame : 'task');
+  const [rewardTxt, setRewardTxt] = useState(String(n ? n.reward : REW.task));
   const [bg, setBg] = useState<ThemeKey>(n ? n.bg : 'stone');
   const ti = useRef<HTMLInputElement>(null);
 
@@ -27,21 +28,22 @@ export function NodeEditor({ mode, id, target, zone }: { mode: 'new' | 'edit'; i
     const t = title.trim();
     if (!t) { shake(ti.current); return; }
     const d = desc.trim();
+    const reward = Math.max(0, Math.min(99999, Math.floor(Number(rewardTxt) || 0)));
     mutate(D => {
       if (edit && id && D.nodes[id]) {
         const x = D.nodes[id];
-        Object.assign(x, { title: t, desc: d, icon, frame });
+        Object.assign(x, { title: t, desc: d, icon, frame, reward });
         if (isRoot) x.bg = bg;
       } else if (!edit) {
         const nid = uid();
-        D.nodes[nid] = { id: nid, title: t, desc: d, icon, frame, status: 'todo', doneAt: null, parent: null, children: [], bg, paid: 0 };
+        D.nodes[nid] = { id: nid, title: t, desc: d, icon, frame, status: 'todo', doneAt: null, parent: null, children: [], bg, paid: 0, reward };
         if (target && D.nodes[target]) attach(D, nid, target, zone || 'child'); else D.roots.push(nid);
         D.active = rootOf(D, nid);
       }
     });
     closeModal();
   };
-  const frames: Array<[Frame, string]> = [['task', 'Tâche · +' + REW.task], ['goal', 'Objectif · +' + REW.goal], ['challenge', 'Défi · +' + REW.challenge]];
+  const frames: Array<[Frame, string]> = [['task', 'Tâche'], ['goal', 'Objectif'], ['challenge', 'Défi']];
   return (
     <>
       <h2>{edit ? 'Modifier le succès' : (isRoot ? 'Nouvelle branche' : 'Nouveau succès')}</h2>
@@ -59,6 +61,9 @@ export function NodeEditor({ mode, id, target, zone }: { mode: 'new' | 'edit'; i
       <div className="frames">
         {frames.map(([k, l]) => <button key={k} type="button" className={'btn' + (k === frame ? ' sel' : '')} onClick={() => setFrame(k)}>{l}</button>)}
       </div>
+      <label>Kekocoins à gagner</label>
+      <input id="rewardIn" className="mc" type="number" min={0} max={99999} step={1} value={rewardTxt} style={{ maxWidth: 140 }}
+        onChange={e => setRewardTxt(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); save(); } }} />
       {isRoot && (
         <>
           <label>Décor de fond de cet arbre</label>

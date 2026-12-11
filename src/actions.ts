@@ -2,10 +2,11 @@ import type { IngKind, Rect, Status, ThemeId, Zone } from './types';
 import { findIngredient, groceryId, ingKey, mkIngredient } from './lib/ingredients';
 import { coinRain } from './lib/coinRain';
 import { keyOf, PER, prevKeyOf } from './lib/periods';
-import { addCoins, kc, newSync, nodeReward, normalize, sample, emptyState } from './lib/state';
+import { addCoins, kc, newSync, nodeReward, normalize, sample, emptyState, sumLedger } from './lib/state';
 import { attach, detach, isDesc, removeNode as rmNode, rootOf } from './lib/tree';
 import { uid } from './lib/util';
 import { dayTotal } from './lib/earnings';
+import { smokeInfo } from './lib/smoke';
 import { deviceId, getState, mutate, replaceState } from './store';
 import { closeModal, coinFx, openModal, toast, toRect } from './ui';
 
@@ -84,6 +85,37 @@ export function addEarning(deltaCents: number): void {
   });
 }
 
+/* ---------- compteurs de séries (cigarettes, malices) ---------- */
+export type CounterKey = 'smokes' | 'malices';
+const CTR = { smokes: { pre: 'smoke', label: 'cigarette', toast: 'Série sans cigarette !', emoji: '🚭' }, malices: { pre: 'malice', label: 'malice', toast: 'Série sans malice !', emoji: '😇' } } as const;
+export function addCount(key: CounterKey, delta: number, startOnly = false): void {
+  const day = keyOf('daily', new Date()), dev = deviceId(), id = day + '~' + dev;
+  const total = dayTotal(getState()[key], day);
+  const d = delta < 0 ? -Math.min(-delta, total) : delta;
+  if (!d && !startOnly) return;
+  mutate(S => {
+    const e = S[key].find(x => x.id === id);
+    if (e) e.c += d; else S[key].push({ id, day, dev, c: d });
+  });
+}
+/** 10 Kekocoins par série de 7 jours révolus sans événement (idempotent : un id déterministe par palier). */
+export function checkRewards(key: CounterKey): void {
+  const c = CTR[key];
+  const { rewards } = smokeInfo(getState()[key], keyOf('daily', new Date()), c.pre);
+  const have = new Set(getState().ledger.map(e => e.id));
+  const todo = rewards.filter(r => !have.has(r.id));
+  if (!todo.length) return;
+  mutate(S => {
+    todo.forEach(r => {
+      if (S.ledger.some(e => e.id === r.id)) return;
+      S.ledger.push({ id: r.id, t: Date.now(), d: 10, r: `Série de ${r.days} jours sans ${c.label}` });
+    });
+    S.coins = sumLedger(S.ledger);
+  });
+  toast({ title: c.toast, icon: { t: 'emoji', v: c.emoji } }, `${todo[todo.length - 1].days} jours sans ${c.label}`, 10 * todo.length);
+  coinRain(18 + 10 * todo.length * 4);
+}
+
 /* ---------- thème (enregistré sur le compte) ---------- */
 export function setTheme(theme: ThemeId): void { if (getState().prefs.theme !== theme) mutate(S => { S.prefs.theme = theme; }); }
 
@@ -125,7 +157,7 @@ export function importFile(f: File, done: () => void): void {
   rd.readAsText(f);
 }
 export function resetAll(): void {
-  if (confirm('Tout effacer : succès, quêtes, tâches, boutique, Kekocoins, courses, recettes et gains ? (Pense à exporter une sauvegarde avant.)')) {
+  if (confirm('Tout effacer : succès, quêtes, tâches, boutique, Kekocoins, courses, recettes, gains, cigarettes et malices ? (Pense à exporter une sauvegarde avant.)')) {
     const s = emptyState(); s.sync.epoch = Date.now(); s.prefs = getState().prefs; // le thème est conservé
     closeModal(); replaceState(s, true);
   }

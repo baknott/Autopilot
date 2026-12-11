@@ -45,7 +45,7 @@ export const isLocked = (S: AppState, n: TreeNode): boolean => !!n.parent && S.n
 
 export function addNode(S: AppState, title: string, desc: string, icon: Icon, frame: Frame, parent: string | null, bg: ThemeKey = 'stone'): string {
   const id = uid();
-  S.nodes[id] = { id, title, desc, icon, frame, status: 'todo', doneAt: null, parent: parent || null, children: [], bg, paid: 0 };
+  S.nodes[id] = { id, title, desc, icon, frame, status: 'todo', doneAt: null, parent: parent || null, children: [], bg, paid: 0, reward: ({ task: 2, goal: 5, challenge: 10 } as const)[frame] };
   if (parent) S.nodes[parent].children.push(id); else S.roots.push(id);
   return id;
 }

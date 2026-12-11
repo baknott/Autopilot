@@ -31,7 +31,7 @@ function Chart({ st, ym }: { st: MonthStats; ym: string }) {
   const h = hov != null ? st.days.find(d => d.day === hov) : undefined;
   return (
     <div className="chartwrap">
-      <svg ref={box} id="chart" viewBox={`0 0 ${VW} ${VH}`} role="img" aria-label="Gains par jour" onPointerMove={move} onPointerDown={move} onPointerLeave={() => setHov(null)}>
+      <svg ref={box} id="chart" className="chart" viewBox={`0 0 ${VW} ${VH}`} role="img" aria-label="Gains par jour" onPointerMove={move} onPointerDown={move} onPointerLeave={() => setHov(null)}>
         {ticks.map(v => (
           <g key={v}>
             <line x1={ML} x2={VW - MR} y1={Y(v)} y2={Y(v)} stroke={v === GOAL ? '#5fe05f' : '#555'} strokeWidth={v === GOAL ? 2 : 1} strokeDasharray={v === GOAL ? '8 5' : undefined} />

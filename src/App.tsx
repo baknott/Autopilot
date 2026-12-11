@@ -3,6 +3,7 @@ import { Cloud } from './cloud/cloud';
 import { Ideas } from './components/Ideas';
 import { Groceries } from './components/Groceries';
 import { Money } from './components/Money';
+import { Counter, MALICE_CFG, SMOKE_CFG } from './components/Smoke';
 import { Modal } from './components/Modal';
 import { Floats, Toasts, Tooltip } from './components/Overlays';
 import { Pop } from './components/Pop';
@@ -66,6 +67,8 @@ export default function App() {
           <div id="groc"><Groceries /><RecipeBook /></div>
           <Ideas />
           <Money />
+          <Counter cfg={SMOKE_CFG} />
+          <Counter cfg={MALICE_CFG} />
         </div>
       </div>
       <div id="foot">Clique sur un succès : V = réalisé, X = abandonné · Glisse un succès sur un autre : au centre = sous-succès, bord haut/bas = même niveau · Glisse le fond pour te déplacer · Quêtes : clique pour cocher, elles se réinitialisent seules · Chaque réalisation rapporte des Kekocoins à dépenser dans la boutique</div>
