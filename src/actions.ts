@@ -73,6 +73,13 @@ export function addIdea(title: string): void {
 }
 export function removeIdea(id: string): void { mutate(S => { S.ideas = S.ideas.filter(t => t.id !== id); }); }
 
+/* ---------- rappels ---------- */
+export function addReminder(at: string, text: string): void {
+  const t = text.trim().slice(0, 200); if (!t || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(at)) return;
+  mutate(S => { S.reminders.push({ id: uid(), at, text: t }); });
+}
+export function removeReminder(id: string): void { mutate(S => { S.reminders = S.reminders.filter(r => r.id !== id); }); }
+
 /* ---------- gains du jour (en centimes) ---------- */
 export function addEarning(deltaCents: number): void {
   const day = keyOf('daily', new Date()), dev = deviceId(), id = day + '~' + dev;
@@ -157,7 +164,7 @@ export function importFile(f: File, done: () => void): void {
   rd.readAsText(f);
 }
 export function resetAll(): void {
-  if (confirm('Tout effacer : succès, quêtes, tâches, boutique, Kekocoins, courses, recettes, gains, cigarettes et malices ? (Pense à exporter une sauvegarde avant.)')) {
+  if (confirm('Tout effacer : succès, quêtes, tâches, boutique, Kekocoins, courses, recettes, gains, cigarettes, malices et rappels ? (Pense à exporter une sauvegarde avant.)')) {
     const s = emptyState(); s.sync.epoch = Date.now(); s.prefs = getState().prefs; // le thème est conservé
     closeModal(); replaceState(s, true);
   }

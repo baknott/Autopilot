@@ -346,3 +346,19 @@ textarea.mc{resize:vertical;min-height:70px}
 .mst.gold .mv{color:#ffc933}.mst.blue .mv{color:#6fb4ff}.mst.violet .mv{color:#b88aff}
 @media (max-width:860px){#mstats{grid-template-columns:repeat(2,1fr)}#mnum{font-size:48px}}
 #money .unit,.ctr .unit{font-size:32px}.ctr .btn.gold#smoke-start,.ctr [id$=-start]{min-height:48px;padding:0 20px;font-size:26px}
+
+/* ---------- rappels ---------- */
+#duo{display:grid;grid-template-columns:2fr 1fr;gap:12px;align-items:start}
+#duo>aside{min-width:0}
+#reminders{margin-top:12px;padding:14px 18px;border:4px solid;border-color:#373737 #fff #fff #373737;background:rgba(28,28,28,.96)}
+#reminders .rrow{display:flex;gap:6px;align-items:center;margin-top:6px}
+#reminders .rrow .mc{min-width:0}
+#reminders #rdate{flex:1;font-size:20px}#reminders #rh,#reminders #rm{width:64px;font-size:20px}
+#reminders #rtext{flex:1}
+#rlist{margin-top:8px;max-height:220px;overflow:auto}
+.rit{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:6px 8px;margin-bottom:4px;background:rgba(255,255,255,.06);border:3px solid #000}
+.rwhen{color:#ffd23f;font-size:18px;line-height:1}.rtxt{font-size:22px;line-height:1.1;word-break:break-word}
+#remindbar{position:sticky;top:0;z-index:5;padding:6px 14px;background:#7a1f1f;border-bottom:4px solid #000;color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+#remindbar .rb{font-size:24px;line-height:1.2;text-shadow:2px 2px 0 #000}
+#remindbar .rbi{margin-right:8px}#remindbar .rbw{color:#ffd9a0;font-size:20px}
+@media (max-width:860px){#duo{grid-template-columns:1fr}}

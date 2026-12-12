@@ -42,6 +42,7 @@ export interface AppState {
   smokes: Earning[];
   /** Compteur « Malices » (même principe que les cigarettes). */
   malices: Earning[];
+  reminders: Reminder[];
   prefs: Prefs;
   ledger: LedgerEntry[];
   ingredients: Ingredient[];
@@ -60,6 +61,9 @@ export interface GroceryItem { id: string; ing: string; checked: boolean }
 /** Gain du jour saisi depuis un appareil (en centimes). Un compteur par jour ET par appareil : le total du jour = la somme,
  *  donc deux appareils qui saisissent en même temps ne s'écrasent jamais. */
 export interface Earning { id: string; day: string; dev: string; c: number }
+
+/** Rappel : date/heure locale « AAAA-MM-JJTHH:MM » (minutes multiples de 5). */
+export interface Reminder { id: string; at: string; text: string }
 
 export interface Rect { left: number; top: number; right: number; bottom: number; width: number; height: number }
 

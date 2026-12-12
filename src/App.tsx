@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Cloud } from './cloud/cloud';
 import { Ideas } from './components/Ideas';
+import { RemindBar, Reminders } from './components/Reminders';
 import { Groceries } from './components/Groceries';
 import { Money } from './components/Money';
 import { Counter, MALICE_CFG, SMOKE_CFG } from './components/Smoke';
@@ -56,6 +57,7 @@ export default function App() {
   return (
     <>
       <TopBar />
+      <RemindBar />
       <div id="win">
         <Tabs />
         <div id="frame">
@@ -65,7 +67,7 @@ export default function App() {
             <div id="side"><Quests /><Todos /></div>
           </div>
           <div id="groc"><Groceries /><RecipeBook /></div>
-          <Ideas />
+          <div id="duo"><Ideas /><Reminders /></div>
           <Money />
           <Counter cfg={SMOKE_CFG} />
           <Counter cfg={MALICE_CFG} />
