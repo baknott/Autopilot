@@ -43,6 +43,7 @@ export interface AppState {
   /** Compteur « Malices » (même principe que les cigarettes). */
   malices: Earning[];
   reminders: Reminder[];
+  menu: MenuEntry[];
   prefs: Prefs;
   ledger: LedgerEntry[];
   ingredients: Ingredient[];
@@ -64,6 +65,9 @@ export interface Earning { id: string; day: string; dev: string; c: number }
 
 /** Rappel : date/heure locale « AAAA-MM-JJTHH:MM » (minutes multiples de 5). */
 export interface Reminder { id: string; at: string; text: string }
+
+/** Recette du menu d'une semaine (week = lundi « AAAA-MM-JJ »). day : 0 = lundi … 6 = dimanche, -1 = pas encore placée. */
+export interface MenuEntry { id: string; week: string; rid: string; title: string; day: number }
 
 export interface Rect { left: number; top: number; right: number; bottom: number; width: number; height: number }
 

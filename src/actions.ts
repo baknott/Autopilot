@@ -73,6 +73,23 @@ export function addIdea(title: string): void {
 }
 export function removeIdea(id: string): void { mutate(S => { S.ideas = S.ideas.filter(t => t.id !== id); }); }
 
+/* ---------- menu de la semaine ---------- */
+/** Place une recette sur un jour (0 = lundi … 6 = dimanche) ou la remet dans la réserve (-1). Une seule recette par jour : l'ancienne retourne dans la réserve. */
+export function setMenuDay(id: string, day: number): void {
+  const week = keyOf('weekly', new Date());
+  mutate(S => {
+    const e = S.menu.find(m => m.id === id && m.week === week); if (!e) return;
+    if (day >= 0) S.menu.forEach(m => { if (m.week === week && m.id !== id && m.day === day) m.day = -1; });
+    e.day = day;
+  });
+}
+export function removeMenuEntry(id: string): void { mutate(S => { S.menu = S.menu.filter(m => m.id !== id); }); }
+/** Nouvelle semaine : on retire les recettes des semaines passées. */
+export function pruneMenu(): void {
+  const week = keyOf('weekly', new Date());
+  if (getState().menu.some(m => m.week !== week)) mutate(S => { S.menu = S.menu.filter(m => m.week === week); });
+}
+
 /* ---------- rappels ---------- */
 export function addReminder(at: string, text: string): void {
   const t = text.trim().slice(0, 200); if (!t || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(at)) return;
@@ -164,7 +181,7 @@ export function importFile(f: File, done: () => void): void {
   rd.readAsText(f);
 }
 export function resetAll(): void {
-  if (confirm('Tout effacer : succès, quêtes, tâches, boutique, Kekocoins, courses, recettes, gains, cigarettes, malices et rappels ? (Pense à exporter une sauvegarde avant.)')) {
+  if (confirm('Tout effacer : succès, quêtes, tâches, boutique, Kekocoins, courses, recettes, gains, cigarettes, malices, rappels et menu ? (Pense à exporter une sauvegarde avant.)')) {
     const s = emptyState(); s.sync.epoch = Date.now(); s.prefs = getState().prefs; // le thème est conservé
     closeModal(); replaceState(s, true);
   }
@@ -205,6 +222,13 @@ export function addRecipesToList(recipeIds: string[]): number {
       const g = S.groceries.find(x => x.id === groceryId(ing));
       if (!g) { S.groceries.push({ id: groceryId(ing), ing, checked: false }); added++; }
       else if (g.checked) { g.checked = false; added++; }
+    });
+    // les recettes ajoutées rejoignent le menu de la semaine en cours
+    const week = keyOf('weekly', new Date());
+    S.menu = S.menu.filter(m => m.week === week);
+    S.recipes.filter(r => recipeIds.includes(r.id)).forEach(r => {
+      const id = week + '~' + r.id;
+      if (!S.menu.some(m => m.id === id)) S.menu.push({ id, week, rid: r.id, title: r.title, day: -1 });
     });
   });
   return added;

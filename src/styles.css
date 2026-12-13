@@ -362,3 +362,18 @@ textarea.mc{resize:vertical;min-height:70px}
 #remindbar .rb{font-size:24px;line-height:1.2;text-shadow:2px 2px 0 #000}
 #remindbar .rbi{margin-right:8px}#remindbar .rbw{color:#ffd9a0;font-size:20px}
 @media (max-width:860px){#duo{grid-template-columns:1fr}}
+
+/* ---------- menu de la semaine ---------- */
+#weekmenu{margin-top:12px;min-width:0;padding:14px 18px;border:4px solid;border-color:#373737 #fff #fff #373737;background:rgba(28,28,28,.96)}
+#mpool{display:flex;flex-wrap:wrap;gap:8px;min-height:48px;margin:8px 0;padding:8px;background:rgba(0,0,0,.25);border:3px dashed #555}
+#mpool.over{border-color:#ffd23f}
+.mrec{display:flex;align-items:center;gap:6px;padding:4px 10px;font-size:20px;line-height:1.1;cursor:grab;user-select:none;background:#6b4a1d;color:#fff;border:3px solid #000;box-shadow:inset 2px 2px 0 rgba(255,255,255,.25),inset -2px -2px 0 rgba(0,0,0,.3)}
+.mrec.sel{outline:3px solid #ffd23f}
+.mrt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mrx{background:none;border:0;color:#ffd9a0;font:inherit;cursor:pointer;padding:0 2px}
+#mdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.mday{min-height:78px;padding:4px;background:rgba(255,255,255,.06);border:3px solid #000;box-shadow:inset 2px 2px 0 rgba(255,255,255,.1)}
+.mday.today{border-color:#ffd23f}.mday.over{background:rgba(255,210,63,.2)}.mday.ready{cursor:pointer;outline:2px dashed #8be07a}
+.mdh{display:flex;justify-content:space-between;font-size:18px;color:#ccc;line-height:1;margin-bottom:4px}
+.mday .mrec{width:100%;box-sizing:border-box;font-size:18px;white-space:normal}.mday .mrt{white-space:normal;overflow:visible;word-break:break-word}
+@media (max-width:860px){#mdays{grid-template-columns:repeat(2,minmax(0,1fr))}}
