@@ -9,6 +9,7 @@ export type ModalState =
   | { kind: 'quest'; id?: string; period?: Period }
   | { kind: 'shop' }
   | { kind: 'shopEdit'; id?: string }
+  | { kind: 'history' }
   | { kind: 'recipes' }
   | { kind: 'recipe'; id?: string };
 export type PopState = null | { kind: 'node' | 'todo' | 'idea'; id: string; rect: Rect };

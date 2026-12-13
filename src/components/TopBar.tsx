@@ -3,7 +3,7 @@ import { exportData, importFile, openShop, resetAll } from '../actions';
 import { Cloud, useCloudStatus } from '../cloud/cloud';
 import { giftURL, spriteURL } from '../lib/sprites';
 import { useAppState } from '../store';
-import { closePop, dnd, tip, useBumps } from '../ui';
+import { closePop, dnd, openModal, tip, useBumps } from '../ui';
 import { Coin } from './Icons';
 import { ThemeWheel } from './ThemeWheel';
 
@@ -62,6 +62,7 @@ function BurgerMenu() {
           <button className="btn gold" id="bAuth" hidden={!btn} disabled={disabled} onClick={() => { if (cs.user) void Cloud.signOut(); else void Cloud.signIn(); }}>{btn}</button>
         </div>
         <ThemeWheel />
+        <button className="btn" id="bHistory" onClick={() => openModal({ kind: 'history' })}>📜 Historique</button>
         <button className="btn" id="bExport" onClick={exportData}>💾 Exporter</button>
         <button className="btn" id="bImport" onClick={() => file.current?.click()}>📂 Importer</button>
         <button className="btn danger" id="bReset" onClick={resetAll}>🗑 Tout effacer</button>

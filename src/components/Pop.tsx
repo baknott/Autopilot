@@ -35,7 +35,7 @@ export function Pop() {
     const idea = pop.kind === 'idea';
     const t = (idea ? S.ideas : S.todos).find(x => x.id === pop.id); if (!t) return null;
     const done = (v: boolean) => {
-      closePop(); if (idea) removeIdea(t.id); else removeTodo(t.id);
+      closePop(); if (idea) removeIdea(t.id); else removeTodo(t.id, v);
       if (v) toast(idea ? { title: t.title, icon: { t: 'emoji', v: '💡' }, frame: 'task' } : { title: t.title, icon: { t: 'px', v: 'flag' }, frame: 'task' }, idea ? 'Idée réalisée !' : 'Tâche terminée !');
     };
     return (

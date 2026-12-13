@@ -44,6 +44,7 @@ export interface AppState {
   malices: Earning[];
   reminders: Reminder[];
   menu: MenuEntry[];
+  done: DoneTask[];
   prefs: Prefs;
   ledger: LedgerEntry[];
   ingredients: Ingredient[];
@@ -68,6 +69,9 @@ export interface Reminder { id: string; at: string; text: string }
 
 /** Recette du menu d'une semaine (week = lundi « AAAA-MM-JJ »). day : 0 = lundi … 6 = dimanche, -1 = pas encore placée. */
 export interface MenuEntry { id: string; week: string; rid: string; title: string; day: number }
+
+/** Tâche simple terminée (historique consultable depuis le menu). t = horodatage en ms. */
+export interface DoneTask { id: string; t: number; title: string }
 
 export interface Rect { left: number; top: number; right: number; bottom: number; width: number; height: number }
 

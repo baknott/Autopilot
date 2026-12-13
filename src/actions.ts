@@ -64,7 +64,14 @@ export function addTodo(title: string): void {
   const v = title.trim().slice(0, 120); if (!v) return;
   mutate(S => { S.todos.push({ id: uid(), title: v }); });
 }
-export function removeTodo(id: string): void { mutate(S => { S.todos = S.todos.filter(t => t.id !== id); }); }
+/** done = true : la tâche est terminée (V) et entre dans l'historique ; abandonnée (X) : elle disparaît simplement. */
+export function removeTodo(id: string, done = false): void {
+  mutate(S => {
+    const t = S.todos.find(x => x.id === id);
+    if (t && done) S.done.push({ id: uid(), t: Date.now(), title: t.title });
+    S.todos = S.todos.filter(x => x.id !== id);
+  });
+}
 
 /* ---------- idées en vrac (même principe que les tâches, sans récompense) ---------- */
 export function addIdea(title: string): void {
@@ -180,7 +187,7 @@ export function importFile(f: File, done: () => void): void {
   rd.readAsText(f);
 }
 export function resetAll(): void {
-  if (confirm('Tout effacer : succès, quêtes, tâches, boutique, Kekocoins, courses, recettes, gains, cigarettes, malices, rappels et menu ? (Pense à exporter une sauvegarde avant.)')) {
+  if (confirm('Tout effacer : succès, quêtes, tâches, boutique, Kekocoins, courses, recettes, gains, cigarettes, malices, rappels, menu et historique ? (Pense à exporter une sauvegarde avant.)')) {
     const s = emptyState(); s.sync.epoch = Date.now(); s.prefs = getState().prefs; // le thème est conservé
     closeModal(); replaceState(s, true);
   }
