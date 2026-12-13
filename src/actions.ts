@@ -74,12 +74,11 @@ export function addIdea(title: string): void {
 export function removeIdea(id: string): void { mutate(S => { S.ideas = S.ideas.filter(t => t.id !== id); }); }
 
 /* ---------- menu de la semaine ---------- */
-/** Place une recette sur un jour (0 = lundi … 6 = dimanche) ou la remet dans la réserve (-1). Une seule recette par jour : l'ancienne retourne dans la réserve. */
+/** Place une recette sur un jour (0 = lundi … 6 = dimanche) ou la remet dans la réserve (-1). Plusieurs recettes possibles par jour. */
 export function setMenuDay(id: string, day: number): void {
   const week = keyOf('weekly', new Date());
   mutate(S => {
     const e = S.menu.find(m => m.id === id && m.week === week); if (!e) return;
-    if (day >= 0) S.menu.forEach(m => { if (m.week === week && m.id !== id && m.day === day) m.day = -1; });
     e.day = day;
   });
 }

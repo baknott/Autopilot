@@ -38,19 +38,19 @@ export function Menu() {
   );
   return (
     <section id="weekmenu">
-      <div className="qsh"><div className="qst">🍽 Menu de la semaine</div><div className="qcount">{cur.filter(m => m.day >= 0).length}/7</div></div>
-      <div className="qreset" style={{ color: '#aaa' }}>Les recettes ajoutées à la liste de courses arrivent ici · glisse-les (ou touche, puis touche un jour) · remis à zéro chaque lundi à minuit</div>
+      <div className="qsh"><div className="qst">🍽 Menu de la semaine</div><div className="qcount">{cur.filter(m => m.day >= 0).length}/{cur.length}</div></div>
+      <div className="qreset" style={{ color: '#aaa' }}>Les recettes ajoutées à la liste de courses arrivent ici · glisse-les sur un jour, autant que tu veux par jour (ou touche, puis touche un jour) · remis à zéro chaque lundi à minuit</div>
       <div id="mpool" className={over === -1 ? 'over' : ''} onDragOver={allow(-1)} onDragLeave={() => setOver(null)} onDrop={drop(-1)}>
         {pool.length ? pool.map(m => chip(m, false)) : <div className="qnone">{cur.length ? 'Toutes les recettes sont placées.' : 'Ajoute des recettes à ta liste de courses : elles apparaîtront ici.'}</div>}
       </div>
       <div id="mdays">
         {NAMES.map((n, i) => {
-          const m = cur.find(x => x.day === i);
+          const ms = cur.filter(x => x.day === i);
           return (
-            <div key={n} className={'mday' + (i === todayI ? ' today' : '') + (over === i ? ' over' : '') + (sel && !m ? ' ready' : '')} data-day={i}
+            <div key={n} className={'mday' + (i === todayI ? ' today' : '') + (over === i ? ' over' : '') + (sel ? ' ready' : '')} data-day={i}
               onDragOver={allow(i)} onDragLeave={() => setOver(null)} onDrop={drop(i)} onClick={() => { if (sel) { setMenuDay(sel, i); setSel(null); } }}>
               <div className="mdh"><b>{n}</b><span>{dates[i].getDate()}/{dates[i].getMonth() + 1}</span></div>
-              {m && chip(m, true)}
+              {ms.map(m => chip(m, true))}
             </div>
           );
         })}
