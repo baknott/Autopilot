@@ -4,7 +4,7 @@ import { isThemeId } from './themes';
 import { seedData } from './seed';
 import { isPeriod, PER } from './periods';
 import { isTheme, okIcon } from './sprites';
-import { addNode } from './tree';
+import { addNode, cleanLinks } from './tree';
 import { canon, hash, uid } from './util';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -163,6 +163,7 @@ export function normalize(o: Raw): AppState | null {
       status: ['done', 'fail'].includes(s.status) ? s.status : 'todo',
       doneAt: typeof s.doneAt === 'number' ? s.doneAt : null, parent, children: [], bg: isTheme(s.bg) ? s.bg : 'stone',
       paid: Number.isFinite(s.paid) && s.paid > 0 ? Math.floor(s.paid) : 0, reward: 0,
+      needs: Array.isArray(s.needs) ? s.needs.filter((x: unknown): x is string => typeof x === 'string').slice(0, 30) : [],
     };
     n.reward = Number.isFinite(s.reward) && s.reward >= 0 ? Math.min(99999, Math.floor(s.reward)) : nodeReward(n);
     if (!parent) { n.status = 'todo'; n.doneAt = null; n.paid = 0; n.reward = 0; } // racine : simple titre, ni validée ni récompensée
@@ -171,6 +172,7 @@ export function normalize(o: Raw): AppState | null {
     return true;
   };
   o.roots.forEach((r: unknown) => { if (clean(r, null)) roots.push(r as string); });
+  cleanLinks({ nodes: N, roots });
   const quests = normQuests(o.quests);
   let ledger: LedgerEntry[] | null = Array.isArray(o.ledger) ? normLedger(o.ledger) : null;
   if (!ledger) { // sauvegarde d'avant le journal : le solde existant devient une première écriture

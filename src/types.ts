@@ -11,6 +11,8 @@ export type Zone = 'child' | 'before' | 'after';
 export interface TreeNode {
   id: string; title: string; desc: string; icon: Icon; frame: Frame; status: Status;
   doneAt: number | null; parent: string | null; children: string[]; bg: ThemeKey; paid: number; reward: number;
+  /** Liaisons : prérequis supplémentaires (en plus du parent) qui doivent être réalisés avant celui-ci. */
+  needs: string[];
 }
 export interface Quest {
   id: string; title: string; desc: string; icon: Icon; period: Period;

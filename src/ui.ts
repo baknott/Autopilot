@@ -24,6 +24,10 @@ export const openModal = (modal: Exclude<ModalState, null>): void => { tip.hide(
 export const closeModal = (): void => ui.set(s => ({ ...s, modal: null }));
 export const toRect = (r: DOMRect): Rect => ({ left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height });
 
+/** Mode « liaison » : id du succès qui recevra un prérequis supplémentaire (le prochain clic sur un succès le choisit). */
+export const linkMode = createStore<string | null>(null);
+export const useLinkMode = () => useSyncExternalStore(linkMode.subscribe, linkMode.get);
+
 /* ---------- infobulle ---------- */
 interface TipState { key: string | null; content: ReactNode; x: number; y: number }
 const tipStore = createStore<TipState>({ key: null, content: null, x: 0, y: 0 });

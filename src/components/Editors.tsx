@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { removeLink } from '../actions';
 import type { Frame, Icon, Period, ThemeKey, Zone } from '../types';
 import { mutate, useAppState } from '../store';
 import { PER, PERIODS } from '../lib/periods';
@@ -36,7 +37,7 @@ export function NodeEditor({ mode, id, target, zone }: { mode: 'new' | 'edit'; i
         if (isRoot) x.bg = bg;
       } else if (!edit) {
         const nid = uid();
-        D.nodes[nid] = { id: nid, title: t, desc: d, icon, frame, status: 'todo', doneAt: null, parent: null, children: [], bg, paid: 0, reward: target ? reward : 0 };
+        D.nodes[nid] = { id: nid, title: t, desc: d, icon, frame, status: 'todo', doneAt: null, parent: null, children: [], bg, paid: 0, needs: [], reward: target ? reward : 0 };
         if (target && D.nodes[target]) attach(D, nid, target, zone || 'child'); else D.roots.push(nid);
         D.active = rootOf(D, nid);
       }
@@ -64,6 +65,10 @@ export function NodeEditor({ mode, id, target, zone }: { mode: 'new' | 'edit'; i
       {!isRoot && <><label>Kekocoins à gagner</label>
       <input id="rewardIn" className="mc" type="number" min={0} max={99999} step={1} value={rewardTxt} style={{ maxWidth: 140 }}
         onChange={e => setRewardTxt(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); save(); } }} /></>}
+      {edit && n && n.needs.length > 0 && <>
+        <label>Prérequis supplémentaires (liaisons)</label>
+        <div className="needs">{n.needs.map(i => S.nodes[i] && <span key={i} className="need">🔗 {S.nodes[i].title}<button type="button" title="Retirer la liaison" aria-label="Retirer la liaison" onClick={() => removeLink(n.id, i)}>✕</button></span>)}</div>
+      </>}
       {isRoot && (
         <>
           <label>Décor de fond de cet arbre</label>

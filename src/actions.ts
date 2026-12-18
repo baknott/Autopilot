@@ -3,7 +3,7 @@ import { findIngredient, groceryId, ingKey, mkIngredient } from './lib/ingredien
 import { coinRain } from './lib/coinRain';
 import { keyOf, PER, prevKeyOf } from './lib/periods';
 import { addCoins, kc, newSync, nodeReward, normalize, sample, emptyState, sumLedger } from './lib/state';
-import { attach, detach, isDesc, removeNode as rmNode, rootOf } from './lib/tree';
+import { attach, cleanLinks, detach, isDesc, isLocked, linkError, prereqs, removeNode as rmNode, rootOf } from './lib/tree';
 import { uid } from './lib/util';
 import { dayTotal } from './lib/earnings';
 import { smokeInfo } from './lib/smoke';
@@ -16,6 +16,11 @@ export function setStatus(id: string, wanted: Status, rect: Rect): void {
   if (!n0.parent) return; // la racine d'un arbre n'est pas un succès à valider
   const was = n0.status;
   const st: Status = wanted !== 'todo' && was === wanted ? 'todo' : wanted; // re-cliquer annule
+  if (st === 'done' && was !== 'done' && isLocked(getState(), n0)) { // on ne valide qu'après tous les prérequis
+    const miss = prereqs(getState(), n0).filter(p => p.status !== 'done').map(p => '« ' + p.title + ' »').join(', ');
+    toast({ title: n0.title, icon: { t: 'emoji', v: '🔒' } }, 'Valide d’abord : ' + miss);
+    return;
+  }
   let gain = 0;
   mutate(S => {
     const n = S.nodes[id];
@@ -31,13 +36,23 @@ export function setStatus(id: string, wanted: Status, rect: Rect): void {
 export function moveNode(id: string, tid: string, zone: Zone): void {
   const S0 = getState();
   if (id === tid || !S0.nodes[id] || !S0.nodes[tid] || isDesc(S0, id, tid)) return;
-  mutate(S => { detach(S, id); attach(S, id, tid, zone); S.active = rootOf(S, id); });
+  mutate(S => { detach(S, id); attach(S, id, tid, zone); S.active = rootOf(S, id); cleanLinks(S); });
 }
 export function removeNode(id: string): void { mutate(S => rmNode(S, id)); }
 export function setActive(id: string): void { if (getState().active !== id) mutate(S => { S.active = id; }); }
 export function detachToNewTab(id: string): void {
   if (!getState().nodes[id]?.parent) return;
-  mutate(S => { detach(S, id); S.roots.push(id); S.active = id; const n = S.nodes[id]; n.status = 'todo'; n.doneAt = null; n.paid = 0; n.reward = 0; });
+  mutate(S => { detach(S, id); S.roots.push(id); S.active = id; const n = S.nodes[id]; n.status = 'todo'; n.doneAt = null; n.paid = 0; n.reward = 0; cleanLinks(S); });
+}
+/** Liaison : `src` devient un prérequis supplémentaire de `target` (plusieurs branches peuvent ainsi se rejoindre). */
+export function addLink(target: string, src: string): boolean {
+  const err = linkError(getState(), target, src);
+  if (err) { toast({ title: 'Liaison impossible', icon: { t: 'emoji', v: '🔗' } }, err); return false; }
+  mutate(S => { S.nodes[target].needs.push(src); });
+  return true;
+}
+export function removeLink(target: string, src: string): void {
+  mutate(S => { const n = S.nodes[target]; if (n) n.needs = n.needs.filter(x => x !== src); });
 }
 export function loadSample(): void { replaceState(sample(), true); }
 

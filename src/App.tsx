@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Cloud } from './cloud/cloud';
+import { LinkBar } from './components/LinkBar';
 import { Menu } from './components/Menu';
 import { Ideas } from './components/Ideas';
 import { RemindBar, Reminders } from './components/Reminders';
@@ -76,7 +77,7 @@ export default function App() {
         </div>
       </div>
       <div id="foot">Clique sur un succès : V = réalisé, X = abandonné · Glisse un succès sur un autre : au centre = sous-succès, bord haut/bas = même niveau · Glisse le fond pour te déplacer · Quêtes : clique pour cocher, elles se réinitialisent seules · Chaque réalisation rapporte des Kekocoins à dépenser dans la boutique</div>
-      <Tooltip /><Pop /><Modal /><Toasts /><Floats />
+      <LinkBar /><Tooltip /><Pop /><Modal /><Toasts /><Floats />
     </>
   );
 }

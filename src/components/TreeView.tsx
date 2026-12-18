@@ -1,11 +1,11 @@
 import { useEffect, useRef, type DragEvent, type MouseEvent as RMouseEvent, type PointerEvent as RPointerEvent } from 'react';
 import type { AppState, TreeNode, Zone } from '../types';
-import { loadSample, moveNode } from '../actions';
+import { addLink, loadSample, moveNode } from '../actions';
 import { bgStyle } from '../lib/sprites';
 import { kc, nodeReward } from '../lib/state';
-import { count, isDesc, isLocked, layout, NODE, NX, NY, HGAP, type Pos } from '../lib/tree';
+import { count, isDesc, isLocked, layout, prereqs, NODE, NX, NY, HGAP, type Pos } from '../lib/tree';
 import { getState, useAppState } from '../store';
-import { closePop, dnd, dragUI, endDrag, openModal, setPop, tip, toRect, useDragUI } from '../ui';
+import { closePop, dnd, dragUI, endDrag, linkMode, openModal, setPop, tip, toRect, useDragUI } from '../ui';
 import { IconView, RewardLine } from './Icons';
 
 const COLS = ['#6e6e6e', '#e6e6e6', '#f0b030'];
@@ -14,7 +14,7 @@ interface Seg { x: number; y: number; w: number; h: number; pr: number }
 export function nodeTip(S: AppState, n: TreeNode) {
   const st = n.status === 'done' ? '✔ Réalisé' + (n.doneAt ? ' le ' + new Date(n.doneAt).toLocaleDateString('fr-FR') : '')
     : n.status === 'fail' ? '✖ Abandonné'
-    : (isLocked(S, n) ? 'À réaliser (après « ' + S.nodes[n.parent!].title + ' »)' : 'À réaliser');
+    : (isLocked(S, n) ? '🔒 À réaliser après : ' + prereqs(S, n).filter(p => p.status !== 'done').map(p => '« ' + p.title + ' »').join(', ') : 'À réaliser');
   const [d, t] = count(S, n.id);
   if (!n.parent) return (
     <>
@@ -89,6 +89,8 @@ export function TreeView() {
   };
   const onClick = (e: RMouseEvent) => {
     const nd = nodeEl(e); if (!nd) return;
+    const lm = linkMode.get();
+    if (lm) { if (nd.dataset.id !== lm && addLink(lm, nd.dataset.id!)) linkMode.set(null); return; }
     setPop({ kind: 'node', id: nd.dataset.id!, rect: toRect(nd.getBoundingClientRect()) });
   };
 
@@ -143,15 +145,16 @@ export function TreeView() {
     size = { width: w, height: h };
     const segs: Seg[] = [];
     const push = (x: number, y: number, ww: number, hh: number, pr: number) => segs.push({ x, y, w: ww, h: hh, pr });
-    Object.keys(pos).forEach(pid => {
-      const p = S.nodes[pid], pp: Pos = pos[pid];
-      p.children.forEach(cid => {
-        const c = S.nodes[cid], cp = pos[cid];
+    Object.keys(pos).forEach(cid => {
+      const c = S.nodes[cid], cp = pos[cid];
+      [c.parent, ...(c.needs || [])].forEach((pid, k) => {
+        const p = pid ? S.nodes[pid] : null, pp = pid ? pos[pid] : null; if (!p || !pp) return;
         const pr = c.status === 'done' ? 2 : (p.status === 'done' || !p.parent ? 1 : 0);
-        const x1 = NX(pp) + NODE, py = NY(pp) + NODE / 2, xm = x1 + (HGAP - NODE) / 2, cx = NX(cp), cy = NY(cp) + NODE / 2;
-        push(x1 - 2, py - 2, xm - x1 + 4, 4, pr);
+        const x1 = NX(pp) + NODE, py = NY(pp) + NODE / 2, cx = NX(cp), cy = NY(cp) + NODE / 2, xm = cx - (c.needs && c.needs.length ? 12 : (HGAP - NODE) / 2); // un succès « croisé » a son propre point de jonction
+        push(x1 - 2, py - 2, Math.max(0, xm - x1) + 4, 4, pr);
         push(xm - 2, Math.min(py, cy) - 2, 4, Math.abs(cy - py) + 4, pr);
         push(xm - 2, cy - 2, cx - xm + 4, 4, pr);
+        void k;
       });
     });
     content = (

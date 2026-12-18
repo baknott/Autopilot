@@ -3,7 +3,7 @@ import { removeIdea, removeNode, removeTodo, setStatus } from '../actions';
 import { count } from '../lib/tree';
 import type { Status } from '../types';
 import { useAppState } from '../store';
-import { closePop, coinFx, openModal, toast, useUI } from '../ui';
+import { closePop, coinFx, linkMode, openModal, toast, useUI } from '../ui';
 import { coinRain } from '../lib/coinRain';
 
 /** Petit menu au clic : V / X / ○ sur un succès, V / X sur une tâche ponctuelle. */
@@ -67,6 +67,7 @@ export function Pop() {
       <div className="acts">
         <button className="btn" onClick={() => { closePop(); openModal({ kind: 'node', mode: 'edit', id: n.id }); }}>✎ Modifier</button>
         <button className="btn" onClick={() => { closePop(); openModal({ kind: 'node', mode: 'new', target: n.id, zone: 'child' }); }}>+ Ajouter un sous-succès</button>
+        {n.parent && <button className="btn" id="bLink" onClick={() => { closePop(); linkMode.set(n.id); }}>🔗 Lier un prérequis…</button>}
         <button className="btn danger" onClick={del}>🗑 Supprimer</button>
       </div>
     </div>
