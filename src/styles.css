@@ -384,3 +384,4 @@ textarea.mc{resize:vertical;min-height:70px}
 .hmh span{font-size:18px;color:#bbb}
 .hit{display:flex;gap:10px;padding:4px 8px;border-bottom:2px solid rgba(255,255,255,.08);font-size:21px;line-height:1.15}
 .hd{flex:0 0 130px;color:#999;font-size:18px}.ht{min-width:0;word-break:break-word}
+.node.rootn .face{--bg:#3f6aa8;--hi:#7fa6e0;--lo:#1d3a6a}

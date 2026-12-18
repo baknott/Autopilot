@@ -13,6 +13,7 @@ import { closeModal, coinFx, openModal, toast, toRect } from './ui';
 /* ---------- succès ---------- */
 export function setStatus(id: string, wanted: Status, rect: Rect): void {
   const n0 = getState().nodes[id]; if (!n0) return;
+  if (!n0.parent) return; // la racine d'un arbre n'est pas un succès à valider
   const was = n0.status;
   const st: Status = wanted !== 'todo' && was === wanted ? 'todo' : wanted; // re-cliquer annule
   let gain = 0;
@@ -36,7 +37,7 @@ export function removeNode(id: string): void { mutate(S => rmNode(S, id)); }
 export function setActive(id: string): void { if (getState().active !== id) mutate(S => { S.active = id; }); }
 export function detachToNewTab(id: string): void {
   if (!getState().nodes[id]?.parent) return;
-  mutate(S => { detach(S, id); S.roots.push(id); S.active = id; });
+  mutate(S => { detach(S, id); S.roots.push(id); S.active = id; const n = S.nodes[id]; n.status = 'todo'; n.doneAt = null; n.paid = 0; n.reward = 0; });
 }
 export function loadSample(): void { replaceState(sample(), true); }
 
@@ -68,7 +69,7 @@ export function addTodo(title: string): void {
 export function removeTodo(id: string, done = false): void {
   mutate(S => {
     const t = S.todos.find(x => x.id === id);
-    if (t && done) S.done.push({ id: uid(), t: Date.now(), title: t.title });
+    if (t && done) { S.done.push({ id: uid(), t: Date.now(), title: t.title }); addCoins(S, 1, 'Tâche : ' + t.title); }
     S.todos = S.todos.filter(x => x.id !== id);
   });
 }

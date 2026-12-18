@@ -16,6 +16,13 @@ export function nodeTip(S: AppState, n: TreeNode) {
     : n.status === 'fail' ? '✖ Abandonné'
     : (isLocked(S, n) ? 'À réaliser (après « ' + S.nodes[n.parent!].title + ' »)' : 'À réaliser');
   const [d, t] = count(S, n.id);
+  if (!n.parent) return (
+    <>
+      <div className="tt">{n.title}</div>
+      {n.desc && <div className="td">{n.desc}</div>}
+      {t > 0 && <div className="ts sub">{`Succès : ${d}/${t}`}</div>}
+    </>
+  );
   return (
     <>
       <div className={'tt ' + n.status}>{n.title}</div>
@@ -140,7 +147,7 @@ export function TreeView() {
       const p = S.nodes[pid], pp: Pos = pos[pid];
       p.children.forEach(cid => {
         const c = S.nodes[cid], cp = pos[cid];
-        const pr = c.status === 'done' ? 2 : (p.status === 'done' ? 1 : 0);
+        const pr = c.status === 'done' ? 2 : (p.status === 'done' || !p.parent ? 1 : 0);
         const x1 = NX(pp) + NODE, py = NY(pp) + NODE / 2, xm = x1 + (HGAP - NODE) / 2, cx = NX(cp), cy = NY(cp) + NODE / 2;
         push(x1 - 2, py - 2, xm - x1 + 4, 4, pr);
         push(xm - 2, Math.min(py, cy) - 2, 4, Math.abs(cy - py) + 4, pr);
@@ -155,7 +162,7 @@ export function TreeView() {
           const n = S.nodes[id], p = pos[id];
           return (
             <div key={id} data-id={id} draggable
-              className={'node ' + n.frame + ' ' + n.status + (isLocked(S, n) ? ' locked' : '') + (dragId === id ? ' dragging' : '')}
+              className={'node ' + n.frame + ' ' + n.status + (n.parent ? '' : ' rootn') + (isLocked(S, n) ? ' locked' : '') + (dragId === id ? ' dragging' : '')}
               style={{ left: NX(p), top: NY(p) }}>
               <div className="face"><div className="ico"><IconView icon={n.icon} /></div>{n.status === 'fail' && <div className="xmark">X</div>}</div>
             </div>

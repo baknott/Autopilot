@@ -13,9 +13,10 @@ export function isDesc(S: AppState, anc: string, id: string): boolean {
   while (n) { if (n.id === anc) return true; n = n.parent ? S.nodes[n.parent] : null; }
   return false;
 }
-export function count(S: AppState, id: string): [number, number] {
+/** [réalisés, total] : la racine d'un arbre (simple titre, ni à valider ni récompensée) n'est pas comptée. */
+export function count(S: AppState, id: string, withRoot = false): [number, number] {
   let d = 0, t = 0;
-  (function r(i: string) { const n = S.nodes[i]; t++; if (n.status === 'done') d++; n.children.forEach(r); })(id);
+  (function r(i: string) { const n = S.nodes[i]; if (n.parent || withRoot) { t++; if (n.status === 'done') d++; } n.children.forEach(r); })(id);
   return [d, t];
 }
 export function detach(S: AppState, id: string): void {
@@ -41,11 +42,12 @@ export function removeNode(S: AppState, id: string): void {
   ids.forEach(i => { delete S.nodes[i]; });
   if (!S.active || !S.nodes[S.active]) S.active = S.roots[0] || null;
 }
-export const isLocked = (S: AppState, n: TreeNode): boolean => !!n.parent && S.nodes[n.parent].status !== 'done';
+/** Un succès est verrouillé tant que son parent n'est pas réalisé ; la racine de l'arbre, elle, n'a pas à l'être. */
+export const isLocked = (S: AppState, n: TreeNode): boolean => { const p = n.parent ? S.nodes[n.parent] : null; return !!p && !!p.parent && p.status !== 'done'; };
 
 export function addNode(S: AppState, title: string, desc: string, icon: Icon, frame: Frame, parent: string | null, bg: ThemeKey = 'stone'): string {
   const id = uid();
-  S.nodes[id] = { id, title, desc, icon, frame, status: 'todo', doneAt: null, parent: parent || null, children: [], bg, paid: 0, reward: ({ task: 2, goal: 5, challenge: 10 } as const)[frame] };
+  S.nodes[id] = { id, title, desc, icon, frame, status: 'todo', doneAt: null, parent: parent || null, children: [], bg, paid: 0, reward: parent ? ({ task: 2, goal: 5, challenge: 10 } as const)[frame] : 0 };
   if (parent) S.nodes[parent].children.push(id); else S.roots.push(id);
   return id;
 }

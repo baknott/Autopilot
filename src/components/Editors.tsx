@@ -32,11 +32,11 @@ export function NodeEditor({ mode, id, target, zone }: { mode: 'new' | 'edit'; i
     mutate(D => {
       if (edit && id && D.nodes[id]) {
         const x = D.nodes[id];
-        Object.assign(x, { title: t, desc: d, icon, frame, reward });
+        Object.assign(x, { title: t, desc: d, icon, frame, reward: x.parent ? reward : 0 });
         if (isRoot) x.bg = bg;
       } else if (!edit) {
         const nid = uid();
-        D.nodes[nid] = { id: nid, title: t, desc: d, icon, frame, status: 'todo', doneAt: null, parent: null, children: [], bg, paid: 0, reward };
+        D.nodes[nid] = { id: nid, title: t, desc: d, icon, frame, status: 'todo', doneAt: null, parent: null, children: [], bg, paid: 0, reward: target ? reward : 0 };
         if (target && D.nodes[target]) attach(D, nid, target, zone || 'child'); else D.roots.push(nid);
         D.active = rootOf(D, nid);
       }
@@ -61,9 +61,9 @@ export function NodeEditor({ mode, id, target, zone }: { mode: 'new' | 'edit'; i
       <div className="frames">
         {frames.map(([k, l]) => <button key={k} type="button" className={'btn' + (k === frame ? ' sel' : '')} onClick={() => setFrame(k)}>{l}</button>)}
       </div>
-      <label>Kekocoins à gagner</label>
+      {!isRoot && <><label>Kekocoins à gagner</label>
       <input id="rewardIn" className="mc" type="number" min={0} max={99999} step={1} value={rewardTxt} style={{ maxWidth: 140 }}
-        onChange={e => setRewardTxt(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); save(); } }} />
+        onChange={e => setRewardTxt(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); save(); } }} /></>}
       {isRoot && (
         <>
           <label>Décor de fond de cet arbre</label>

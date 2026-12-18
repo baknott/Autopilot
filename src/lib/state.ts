@@ -165,6 +165,7 @@ export function normalize(o: Raw): AppState | null {
       paid: Number.isFinite(s.paid) && s.paid > 0 ? Math.floor(s.paid) : 0, reward: 0,
     };
     n.reward = Number.isFinite(s.reward) && s.reward >= 0 ? Math.min(99999, Math.floor(s.reward)) : nodeReward(n);
+    if (!parent) { n.status = 'todo'; n.doneAt = null; n.paid = 0; n.reward = 0; } // racine : simple titre, ni validée ni récompensée
     N[id] = n;
     (Array.isArray(s.children) ? s.children : []).forEach((c: unknown) => { if (clean(c, id)) n.children.push(c as string); });
     return true;

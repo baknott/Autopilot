@@ -22,7 +22,7 @@ export function Todos() {
   return (
     <aside id="todo" ref={box}>
       <div className="qsh"><div className="qst">À faire</div><div className="qcount" id="tcount">{S.todos.length ? String(S.todos.length) : ''}</div></div>
-      <div className="qreset" style={{ color: '#aaa' }}>Tâches ponctuelles · sans récompense</div>
+      <div className="qreset" style={{ color: '#aaa' }}>Tâches ponctuelles · 1 Kekocoin chacune</div>
       <form id="tform" autoComplete="off" onSubmit={submit}>
         <input ref={inp} className="mc" id="tin" maxLength={120} placeholder="Nouvelle tâche…" value={text} onChange={e => setText(e.target.value)} />
         <button className="btn gold" type="submit" title="Ajouter">+</button>
