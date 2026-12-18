@@ -3,7 +3,7 @@ import type { AppState, TreeNode, Zone } from '../types';
 import { addLink, loadSample, moveNode } from '../actions';
 import { bgStyle } from '../lib/sprites';
 import { kc, nodeReward } from '../lib/state';
-import { count, isDesc, isLocked, layout, prereqs, NODE, NX, NY, HGAP, type Pos } from '../lib/tree';
+import { count, isDesc, isLocked, layout, prereqs, NODE, NX, NY, HGAP } from '../lib/tree';
 import { getState, useAppState } from '../store';
 import { closePop, dnd, dragUI, endDrag, linkMode, openModal, setPop, tip, toRect, useDragUI } from '../ui';
 import { IconView, RewardLine } from './Icons';
