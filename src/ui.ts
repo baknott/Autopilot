@@ -24,6 +24,12 @@ export const openModal = (modal: Exclude<ModalState, null>): void => { tip.hide(
 export const closeModal = (): void => ui.set(s => ({ ...s, modal: null }));
 export const toRect = (r: DOMRect): Rect => ({ left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height });
 
+/** Page affichée : le tableau de bord, ou la « Liste du lutin sérieux ». */
+export type View = 'main' | 'gifts';
+export const view = createStore<View>('main');
+export const useView = () => useSyncExternalStore(view.subscribe, view.get);
+export const setView = (v: View): void => { tip.hide(); closePop(); view.set(v); window.scrollTo(0, 0); };
+
 /** Mode « liaison » : id du succès qui recevra un prérequis supplémentaire (le prochain clic sur un succès le choisit). */
 export const linkMode = createStore<string | null>(null);
 export const useLinkMode = () => useSyncExternalStore(linkMode.subscribe, linkMode.get);

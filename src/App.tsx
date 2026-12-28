@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Cloud } from './cloud/cloud';
 import { LinkBar } from './components/LinkBar';
 import { Menu } from './components/Menu';
+import { Gifts } from './components/Gifts';
 import { Ideas } from './components/Ideas';
 import { RemindBar, Reminders } from './components/Reminders';
 import { Groceries } from './components/Groceries';
@@ -20,7 +21,7 @@ import { bgStyle } from './lib/sprites';
 import { applyTheme } from './lib/themes';
 import { count } from './lib/tree';
 import { useAppState } from './store';
-import { closeModal, closePop, useUI } from './ui';
+import { closeModal, closePop, useUI, useView } from './ui';
 
 function Header() {
   const S = useAppState();
@@ -43,6 +44,7 @@ function Header() {
 
 export default function App() {
   const { modal } = useUI();
+  const page = useView();
 
   const theme = useAppState().prefs.theme;
   useEffect(() => { applyTheme(theme); }, [theme]); // le thème peut changer depuis un autre appareil
@@ -60,6 +62,7 @@ export default function App() {
     <>
       <TopBar />
       <RemindBar />
+      {page === 'gifts' ? <Gifts /> : <>
       <div id="win">
         <Tabs />
         <div id="frame">
@@ -77,6 +80,7 @@ export default function App() {
         </div>
       </div>
       <div id="foot">Clique sur un succès : V = réalisé, X = abandonné · Glisse un succès sur un autre : au centre = sous-succès, bord haut/bas = même niveau · Glisse le fond pour te déplacer · Quêtes : clique pour cocher, elles se réinitialisent seules · Chaque réalisation rapporte des Kekocoins à dépenser dans la boutique</div>
+      </>}
       <LinkBar /><Tooltip /><Pop /><Modal /><Toasts /><Floats />
     </>
   );

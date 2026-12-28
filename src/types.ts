@@ -47,6 +47,8 @@ export interface AppState {
   reminders: Reminder[];
   menu: MenuEntry[];
   done: DoneTask[];
+  giftPeople: GiftPerson[];
+  gifts: GiftIdea[];
   prefs: Prefs;
   ledger: LedgerEntry[];
   ingredients: Ingredient[];
@@ -74,6 +76,10 @@ export interface MenuEntry { id: string; week: string; rid: string; title: strin
 
 /** Tâche simple terminée (historique consultable depuis le menu). t = horodatage en ms. */
 export interface DoneTask { id: string; t: number; title: string }
+
+/** « Liste du lutin sérieux » : un proche, et les idées de cadeaux notées pour lui (done = déjà offert/acheté, grisé). */
+export interface GiftPerson { id: string; name: string }
+export interface GiftIdea { id: string; pid: string; text: string; done: boolean }
 
 export interface Rect { left: number; top: number; right: number; bottom: number; width: number; height: number }
 

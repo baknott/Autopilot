@@ -112,6 +112,21 @@ export function pruneMenu(): void {
   if (getState().menu.some(m => m.week !== week)) mutate(S => { S.menu = S.menu.filter(m => m.week === week); });
 }
 
+/* ---------- liste du lutin sérieux (cadeaux) ---------- */
+export function addGiftPerson(name: string): void {
+  const n = name.trim().slice(0, 60); if (!n) return;
+  mutate(S => { if (!S.giftPeople.some(p => p.name.toLowerCase() === n.toLowerCase())) S.giftPeople.push({ id: uid(), name: n }); });
+}
+export function removeGiftPerson(id: string): void {
+  mutate(S => { S.giftPeople = S.giftPeople.filter(p => p.id !== id); S.gifts = S.gifts.filter(g => g.pid !== id); });
+}
+export function addGift(pid: string, text: string): void {
+  const t = text.trim().slice(0, 200); if (!t) return;
+  mutate(S => { if (S.giftPeople.some(p => p.id === pid)) S.gifts.push({ id: uid(), pid, text: t, done: false }); });
+}
+export function toggleGift(id: string): void { mutate(S => { const g = S.gifts.find(x => x.id === id); if (g) g.done = !g.done; }); }
+export function removeGift(id: string): void { mutate(S => { S.gifts = S.gifts.filter(g => g.id !== id); }); }
+
 /* ---------- rappels ---------- */
 export function addReminder(at: string, text: string): void {
   const t = text.trim().slice(0, 200); if (!t || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(at)) return;
@@ -203,7 +218,7 @@ export function importFile(f: File, done: () => void): void {
   rd.readAsText(f);
 }
 export function resetAll(): void {
-  if (confirm('Tout effacer : succès, quêtes, tâches, boutique, Kekocoins, courses, recettes, gains, cigarettes, malices, rappels, menu et historique ? (Pense à exporter une sauvegarde avant.)')) {
+  if (confirm('Tout effacer : succès, quêtes, tâches, boutique, Kekocoins, courses, recettes, gains, cigarettes, malices, rappels, menu, historique et liste du lutin ? (Pense à exporter une sauvegarde avant.)')) {
     const s = emptyState(); s.sync.epoch = Date.now(); s.prefs = getState().prefs; // le thème est conservé
     closeModal(); replaceState(s, true);
   }
