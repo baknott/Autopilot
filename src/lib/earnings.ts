@@ -1,7 +1,7 @@
 import type { Earning } from '../types';
 
 export const GOAL = 10000;       // objectif quotidien : 100 € (en centimes)
-export const CHARGES = 0.26;     // charges retirées pour obtenir le net
+export const CHARGES = 0.30;     // charges retirées pour obtenir le net
 export type GoalColor = 'red' | 'yellow' | 'green';
 
 /** Rouge sous 85 €, jaune de 85 € à moins de 100 €, vert à partir de 100 €. */
