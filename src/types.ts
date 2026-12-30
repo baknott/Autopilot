@@ -49,6 +49,7 @@ export interface AppState {
   done: DoneTask[];
   giftPeople: GiftPerson[];
   gifts: GiftIdea[];
+  measures: Measure[];
   prefs: Prefs;
   ledger: LedgerEntry[];
   ingredients: Ingredient[];
@@ -80,6 +81,9 @@ export interface DoneTask { id: string; t: number; title: string }
 /** « Liste du lutin sérieux » : un proche, et les idées de cadeaux notées pour lui (done = déjà offert/acheté, grisé). */
 export interface GiftPerson { id: string; name: string }
 export interface GiftIdea { id: string; pid: string; text: string; done: boolean }
+
+/** Pesée hebdomadaire : une seule saisie par semaine (id = lundi de la semaine). w = poids en dixièmes de kg, c = tour de taille en dixièmes de cm (null = non saisi). */
+export interface Measure { id: string; week: string; day: string; w: number | null; c: number | null }
 
 export interface Rect { left: number; top: number; right: number; bottom: number; width: number; height: number }
 

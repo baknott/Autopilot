@@ -1,4 +1,4 @@
-import type { AppState, DoneTask, GiftIdea, GiftPerson, MenuEntry, Earning, Reminder, GroceryItem, Icon, Ingredient, LedgerEntry, LogEntry, Quest, Recipe, ShopItem, SyncMeta, Todo, TreeNode } from '../types';
+import type { AppState, DoneTask, Measure, GiftIdea, GiftPerson, MenuEntry, Earning, Reminder, GroceryItem, Icon, Ingredient, LedgerEntry, LogEntry, Quest, Recipe, ShopItem, SyncMeta, Todo, TreeNode } from '../types';
 import { groceryId, ingId } from './ingredients';
 import { isThemeId } from './themes';
 import { seedData } from './seed';
@@ -109,6 +109,17 @@ export function normMenu(a: Raw): MenuEntry[] {
   });
   return [...m.values()];
 }
+export function normMeasures(a: Raw): Measure[] {
+  if (!Array.isArray(a)) return [];
+  const re = /^\d{4}-\d{2}-\d{2}$/, num = (v: Raw): number | null => (Number.isFinite(v) && v > 0 && v < 100000 ? Math.round(v) : null);
+  const m = new Map<string, Measure>();
+  a.forEach((e: Raw) => {
+    if (!e || typeof e !== 'object' || typeof e.week !== 'string' || !re.test(e.week)) return;
+    const w = num(e.w), c = num(e.c); if (w == null && c == null) return;
+    m.set(e.week, { id: e.week, week: e.week, day: typeof e.day === 'string' && re.test(e.day) ? e.day : e.week, w, c });
+  });
+  return [...m.values()];
+}
 export function normGifts(pa: Raw, ga: Raw): { giftPeople: GiftPerson[]; gifts: GiftIdea[] } {
   const ids = new Set<string>();
   const giftPeople: GiftPerson[] = (Array.isArray(pa) ? pa : []).filter((p: Raw) => p && typeof p.name === 'string' && p.name.trim())
@@ -150,7 +161,7 @@ export function normSync(s: Raw): SyncMeta {
 }
 
 export function emptyState(): AppState {
-  return { nodes: {}, roots: [], active: null, quests: [], coins: 0, shop: [], log: [], todos: [], ideas: [], earnings: [], smokes: [], malices: [], reminders: [], menu: [], done: [], giftPeople: [], gifts: [], prefs: { theme: 'classic' }, ledger: [], ingredients: [], recipes: [], groceries: [], sync: newSync() };
+  return { nodes: {}, roots: [], active: null, quests: [], coins: 0, shop: [], log: [], todos: [], ideas: [], earnings: [], smokes: [], malices: [], reminders: [], menu: [], done: [], giftPeople: [], gifts: [], measures: [], prefs: { theme: 'classic' }, ledger: [], ingredients: [], recipes: [], groceries: [], sync: newSync() };
 }
 export function addCoins(S: AppState, d: number, why: string): void {
   if (!d) return;
@@ -206,12 +217,12 @@ export function normalize(o: Raw): AppState | null {
   return {
     ingredients, recipes, groceries: normGroceries(o.groceries, knownIng),
     nodes: N, roots, active: roots.includes(o.active) ? o.active : (roots[0] || null), quests, coins: sumLedger(ledger), ledger,
-    shop: Array.isArray(o.shop) ? normShop(o.shop) : defaultShop(), log: normLog(o.log), todos: normTodos(o.todos), ideas: normTodos(o.ideas), earnings: normEarnings(o.earnings), smokes: normEarnings(o.smokes), malices: normEarnings(o.malices), reminders: normReminders(o.reminders), menu: normMenu(o.menu), done: normDone(o.done), ...normGifts(o.giftPeople, o.gifts), prefs: { theme: isThemeId(o.prefs && o.prefs.theme) ? o.prefs.theme : 'classic' }, sync: normSync(o.sync),
+    shop: Array.isArray(o.shop) ? normShop(o.shop) : defaultShop(), log: normLog(o.log), todos: normTodos(o.todos), ideas: normTodos(o.ideas), earnings: normEarnings(o.earnings), smokes: normEarnings(o.smokes), malices: normEarnings(o.malices), reminders: normReminders(o.reminders), menu: normMenu(o.menu), done: normDone(o.done), ...normGifts(o.giftPeople, o.gifts), measures: normMeasures(o.measures), prefs: { theme: isThemeId(o.prefs && o.prefs.theme) ? o.prefs.theme : 'classic' }, sync: normSync(o.sync),
   };
 }
 
 export function stateSig(st: AppState): string {
-  return hash(canon({ nodes: st.nodes, roots: st.roots, quests: st.quests, shop: st.shop, todos: st.todos, ideas: st.ideas, earnings: st.earnings, smokes: st.smokes, malices: st.malices, reminders: st.reminders, menu: st.menu, done: st.done, giftPeople: st.giftPeople, gifts: st.gifts, coins: st.coins, ingredients: st.ingredients, recipes: st.recipes, groceries: st.groceries }));
+  return hash(canon({ nodes: st.nodes, roots: st.roots, quests: st.quests, shop: st.shop, todos: st.todos, ideas: st.ideas, earnings: st.earnings, smokes: st.smokes, malices: st.malices, reminders: st.reminders, menu: st.menu, done: st.done, giftPeople: st.giftPeople, gifts: st.gifts, measures: st.measures, coins: st.coins, ingredients: st.ingredients, recipes: st.recipes, groceries: st.groceries }));
 }
 
 /** Arbre d'exemple affiché au tout premier lancement. */

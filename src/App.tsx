@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Cloud } from './cloud/cloud';
 import { LinkBar } from './components/LinkBar';
 import { Menu } from './components/Menu';
+import { Body } from './components/Body';
 import { Gifts } from './components/Gifts';
 import { Ideas } from './components/Ideas';
 import { RemindBar, Reminders } from './components/Reminders';
@@ -62,7 +63,7 @@ export default function App() {
     <>
       <TopBar />
       <RemindBar />
-      {page === 'gifts' ? <Gifts /> : <>
+      {page === 'gifts' ? <Gifts /> : page === 'body' ? <Body /> : <>
       <div id="win">
         <Tabs />
         <div id="frame">

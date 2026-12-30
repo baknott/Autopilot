@@ -63,8 +63,9 @@ function BurgerMenu() {
           <button className="btn gold" id="bAuth" hidden={!btn} disabled={disabled} onClick={() => { if (cs.user) void Cloud.signOut(); else void Cloud.signIn(); }}>{btn}</button>
         </div>
         <ThemeWheel />
-        {cur === 'gifts' ? <button className="btn" id="bHome" onClick={() => setView('main')}>🏠 Page principale</button>
-          : <button className="btn" id="bGifts" onClick={() => setView('gifts')}>🎄 Liste du lutin sérieux</button>}
+        {cur !== 'main' && <button className="btn" id="bHome" onClick={() => setView('main')}>🏠 Page principale</button>}
+        {cur !== 'gifts' && <button className="btn" id="bGifts" onClick={() => setView('gifts')}>🎄 Liste du lutin sérieux</button>}
+        {cur !== 'body' && <button className="btn" id="bBody" onClick={() => setView('body')}>⚖️ Suivi poids &amp; taille</button>}
         <button className="btn" id="bHistory" onClick={() => openModal({ kind: 'history' })}>📜 Historique</button>
         <button className="btn" id="bExport" onClick={exportData}>💾 Exporter</button>
         <button className="btn" id="bImport" onClick={() => file.current?.click()}>📂 Importer</button>

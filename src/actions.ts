@@ -1,4 +1,4 @@
-import type { IngKind, Rect, Status, ThemeId, Zone } from './types';
+import type { IngKind, Measure, Rect, Status, ThemeId, Zone } from './types';
 import { findIngredient, groceryId, ingKey, mkIngredient } from './lib/ingredients';
 import { coinRain } from './lib/coinRain';
 import { keyOf, PER, prevKeyOf } from './lib/periods';
@@ -127,6 +127,21 @@ export function addGift(pid: string, text: string): void {
 export function toggleGift(id: string): void { mutate(S => { const g = S.gifts.find(x => x.id === id); if (g) g.done = !g.done; }); }
 export function removeGift(id: string): void { mutate(S => { S.gifts = S.gifts.filter(g => g.id !== id); }); }
 
+/* ---------- suivi du corps (poids / tour de taille) ---------- */
+export const BODY_START = '2027-01-01'; // première saisie autorisée
+/** Enregistre la pesée de la semaine en cours (remplace celle de la semaine si elle existe). Valeurs en dixièmes. Retourne false si refusé. */
+export function saveMeasure(w: number | null, c: number | null): boolean {
+  const now = new Date(), day = keyOf('daily', now), week = keyOf('weekly', now);
+  if (day < BODY_START || (w == null && c == null)) return false;
+  mutate(S => {
+    const m: Measure = { id: week, week, day, w, c };
+    const i = S.measures.findIndex(x => x.id === week);
+    if (i >= 0) S.measures[i] = m; else S.measures.push(m);
+  });
+  return true;
+}
+export function removeMeasure(id: string): void { mutate(S => { S.measures = S.measures.filter(m => m.id !== id); }); }
+
 /* ---------- rappels ---------- */
 export function addReminder(at: string, text: string): void {
   const t = text.trim().slice(0, 200); if (!t || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(at)) return;
@@ -218,7 +233,7 @@ export function importFile(f: File, done: () => void): void {
   rd.readAsText(f);
 }
 export function resetAll(): void {
-  if (confirm('Tout effacer : succès, quêtes, tâches, boutique, Kekocoins, courses, recettes, gains, cigarettes, malices, rappels, menu, historique et liste du lutin ? (Pense à exporter une sauvegarde avant.)')) {
+  if (confirm('Tout effacer : succès, quêtes, tâches, boutique, Kekocoins, courses, recettes, gains, cigarettes, malices, rappels, menu, historique, liste du lutin et suivi du corps ? (Pense à exporter une sauvegarde avant.)')) {
     const s = emptyState(); s.sync.epoch = Date.now(); s.prefs = getState().prefs; // le thème est conservé
     closeModal(); replaceState(s, true);
   }

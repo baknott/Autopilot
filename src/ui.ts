@@ -25,7 +25,7 @@ export const closeModal = (): void => ui.set(s => ({ ...s, modal: null }));
 export const toRect = (r: DOMRect): Rect => ({ left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height });
 
 /** Page affichée : le tableau de bord, ou la « Liste du lutin sérieux ». */
-export type View = 'main' | 'gifts';
+export type View = 'main' | 'gifts' | 'body';
 export const view = createStore<View>('main');
 export const useView = () => useSyncExternalStore(view.subscribe, view.get);
 export const setView = (v: View): void => { tip.hide(); closePop(); view.set(v); window.scrollTo(0, 0); };
